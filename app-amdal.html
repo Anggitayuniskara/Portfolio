@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script src="file-shim.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Penapisan Lokasi Kaltim</title>
+  <meta name="description" content="Penapisan awal lokasi rencana kegiatan di Kalimantan Timur terhadap kawasan hutan, PIPPIB, PPKH, rawan bencana, sempadan, dan tutupan lahan.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">
+  <style>
+    :root { --meja: #e4e5df; --ink: #142720; --muted: #5b6964; --garis: #8d958f; --merah: #b42318; --kuning: #b7791f; --hijau: #2f6b3f; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { background: var(--meja); color: var(--ink); font: 14px/1.5 "Segoe UI", Arial, sans-serif; }
+    .kepala { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; padding: 10px 18px; background: #F5F6F1; border-bottom: 1px solid #c9ccc2; }
+    .kepala h1 { margin: 0; font-size: 1.1rem; }
+    .kepala span { color: var(--muted); font-size: .85rem; }
+    .kepala a { margin-left: auto; color: #8a6420; font-size: .88rem; text-decoration: none; }
+    .kepala a:hover { text-decoration: underline; }
+    .status { padding: 6px 18px; font-size: .82rem; background: #f3ead3; display: none; }
+    body { display: flex; flex-direction: column; height: 100vh; }
+    .tata { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 640px; gap: 0; }
+    .peta-sisi { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid #c9ccc2; }
+    .alat { padding: 12px 16px 10px; background: #F5F6F1; border-bottom: 1px solid #c9ccc2; }
+    .alat b { display: block; font-size: 1rem; margin-bottom: 8px; }
+    .alat .tombol { display: flex; flex-wrap: wrap; gap: 8px; }
+    .alat button, .alat label { font: inherit; font-size: .95rem; font-weight: 600; padding: 8px 16px; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; border-radius: 2px; }
+    .alat button:hover, .alat label:hover { background: #e9ebe3; }
+    .alat .utama { background: var(--ink); color: #fff; }
+    .alat .utama:hover { background: #24423a; }
+    .alat input[type=file] { display: none; }
+    .alat small { display: block; margin-top: 7px; color: var(--muted); font-size: .8rem; }
+    #map { flex: 1; min-height: 0; background: #dfe3df; }
+    .meja { padding: 22px 22px 40px; overflow-y: auto; }
+    .lembar { background: #fff; max-width: 600px; margin: 0 auto; padding: 34px 36px 30px; box-shadow: 0 1px 3px rgba(0,0,0,.18); font-size: 13px; }
+    .kop { text-align: center; border-bottom: 3px double var(--ink); padding-bottom: 10px; margin-bottom: 14px; }
+    .kop .t1 { font: 700 15px/1.3 Georgia, "Times New Roman", serif; letter-spacing: .03em; }
+    .kop .t2 { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .aksi { display: flex; justify-content: flex-end; gap: 16px; font-size: 12.5px; margin: -6px 0 10px; }
+    .aksi button { background: none; border: 0; padding: 0; font: inherit; color: #8a6420; cursor: pointer; text-decoration: underline; }
+    table.id { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+    table.id td { padding: 2px 0; vertical-align: top; }
+    table.id td:first-child { width: 150px; color: var(--muted); }
+    .lembar h3 { font: 700 13px/1.3 Georgia, "Times New Roman", serif; margin: 16px 0 6px; }
+    table.f { width: 100%; border-collapse: collapse; }
+    table.f th, table.f td { border: 1px solid var(--garis); padding: 5px 6px; vertical-align: top; text-align: left; }
+    table.f th { background: #eef0ea; font-weight: 600; font-size: 12px; }
+    table.f td.c { text-align: center; white-space: nowrap; }
+    table.f td.r { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .st { font-weight: 700; white-space: nowrap; }
+    .st.merah { color: var(--merah); } .st.kuning { color: var(--kuning); } .st.hijau { color: var(--hijau); }
+    .ket { color: #3c4a44; font-size: 12px; line-height: 1.45; }
+    .stempel { border: 2px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 3px; padding: 10px 12px; margin: 10px 4px 4px; }
+    .stempel .v { font: 700 14px/1.3 Georgia, "Times New Roman", serif; margin-bottom: 4px; }
+    .kosong { color: var(--muted); font-style: italic; padding: 30px 0; text-align: center; }
+    .catatan { font-size: 11px; color: var(--muted); line-height: 1.5; border-top: 1px solid #c9ccc2; margin-top: 16px; padding-top: 8px; }
+    .wm-panel { background: #fff; border: 1px solid #9aa19c; font: 12px/1.4 "Segoe UI", Arial, sans-serif; min-width: 200px; }
+    .wm-panel header { display: flex; justify-content: space-between; padding: 6px 9px; font-weight: 600; cursor: pointer; border-bottom: 1px solid #d5d8d2; }
+    .wm-panel .wm-body { padding: 5px 9px 7px; max-height: 300px; overflow-y: auto; }
+    .wm-panel.collapsed .wm-body { display: none; }
+    .wm-panel.collapsed header { border-bottom: 0; }
+    .wm-panel label { display: flex; gap: 6px; align-items: center; margin: 3px 0; cursor: pointer; }
+    .wm-group { font-size: 11px; color: #777; margin: 6px 0 2px; }
+    .legend { background: #fff; border: 1px solid #9aa19c; padding: 6px 9px; font-size: 11.5px; line-height: 1.55; max-width: 230px; }
+    .legend b { display: block; margin-top: 4px; }
+    .legend b:first-child { margin-top: 0; }
+    .legend i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; vertical-align: -1px; }
+    .legend:empty { display: none; }
+    @media (max-width: 1100px) { body { height: auto; display: block; } .tata { grid-template-columns: 1fr; } #map { flex: none; height: 55vh; } .peta-sisi { border-right: 0; } }
+    @media (max-width: 560px) { .meja { padding: 12px 8px 30px; } .lembar { padding: 20px 14px; } table.id td:first-child { width: 110px; } table.f { display: block; overflow-x: auto; } table.f td.r { white-space: normal; } }
+    @media print {
+      body { background: #fff; }
+      .kepala, .peta-sisi, .status, .aksi { display: none !important; }
+      body { height: auto; display: block; } .tata { display: block; } .meja { padding: 0; } .lembar { box-shadow: none; max-width: none; padding: 0; }
+    }
+  </style>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app-v2.css">
+  <link rel="stylesheet" href="app-amdal.css">
+</head>
+<body>
+
+  <header class="kepala">
+    <h1>Penapisan Lokasi Kaltim</h1>
+    <span>Pemeriksaan awal tapak rencana kegiatan terhadap kawasan hutan, moratorium, izin, bencana, dan sempadan</span>
+    <a href="project-amdal.html">Tentang alat ini</a>
+  </header>
+  <div class="status" id="status"></div>
+
+  <div class="tata">
+    <div class="peta-sisi">
+      <div class="alat">
+        <b>Tentukan tapak rencana kegiatan</b>
+        <div class="tombol">
+          <button type="button" id="drawBtn" class="utama">Gambar tapak di peta</button>
+          <label>Unggah file tapak<input type="file" id="fileIn" accept=".geojson,.json,.zip"></label>
+          <button type="button" id="demoBtn">Pakai contoh tapak</button>
+        </div>
+        <small>File GeoJSON atau shapefile (.zip) dalam WGS 84. Tapak harus berada di Kalimantan Timur.</small>
+      </div>
+      <div id="map" role="region" aria-label="Peta penapisan lokasi Kalimantan Timur"></div>
+    </div>
+
+    <div class="meja">
+      <div class="lembar" id="lembar">
+        <div class="kop">
+          <div class="t1">LEMBAR HASIL PENAPISAN AWAL LOKASI</div>
+          <div class="t2">Rencana usaha dan/atau kegiatan di Provinsi Kalimantan Timur</div>
+        </div>
+        <div id="report"><p class="kosong">Belum ada tapak. Gambar batas tapak di peta, unggah file, atau pakai contoh tapak.</p></div>
+        <div class="catatan">Lembar ini adalah penapisan awal berbasis peta indikatif dan bukan keputusan resmi. Penentuan wajib AMDAL, UKL-UPL, atau SPPL tetap ditetapkan oleh instansi lingkungan hidup berdasarkan jenis, skala, dan lokasi kegiatan. Sumber data: kawasan hutan, PIPPIB, dan PPKH dari Kementerian Kehutanan; indeks bahaya dari InaRISK BNPB; tutupan lahan dari ESA WorldCover 2021; sungai dan pantai dari OpenStreetMap. Semua lapisan dianalisis pada grid sekitar 110 m.</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+  <script src="https://unpkg.com/esri-leaflet@3.0.12/dist/esri-leaflet.js"></script>
+  <script src="https://unpkg.com/shpjs@4.0.4/dist/shp.min.js"></script>
+  <script>
+    (function () {
+      var KHT = 'https://geoportal.planologi.kehutanan.go.id/server/rest/services/Peta_Interaktif_2026/';
+      var BNPB = 'https://gis.bnpb.go.id/server/rest/services/inarisk/';
+      var KAWASAN = { 1: ['Kawasan Konservasi', '#ad3fff'], 2: ['Hutan Lindung', '#02ad00'], 3: ['Hutan Produksi Tetap', '#ffff00'], 4: ['Hutan Produksi Terbatas', '#8af200'],
+                      5: ['Hutan Produksi Konversi', '#ff5eff'], 6: ['Areal Penggunaan Lain', '#f3f4f6'], 7: ['Tubuh Air', '#00c5ff'] };
+      var PIPPIB = { 1: 'kawasan konservasi atau lindung', 2: 'hutan alam primer', 3: 'gambut' };
+      var TUTUPAN = { 10: 'Pohon', 20: 'Semak', 30: 'Rumput', 40: 'Lahan pertanian', 50: 'Lahan terbangun', 60: 'Lahan terbuka', 80: 'Badan air', 90: 'Lahan basah', 95: 'Mangrove', 100: 'Lumut' };
+      var STAT = { merah: 'Kendala berat', kuning: 'Perlu perhatian', hijau: 'Tidak ada kendala' };
+      var DEMO = [[-0.355, 117.07], [-0.355, 117.12], [-0.395, 117.12], [-0.395, 117.07]];   // diganti setelah data siap
+
+      var meta = null, cache = {};
+      var setStatus = function (s) { var el = document.getElementById('status'); el.textContent = s; el.style.display = s ? 'block' : 'none'; };
+      var fmt = function (v, d) { return v.toLocaleString('id-ID', { maximumFractionDigits: d === undefined ? 1 : d }); };
+
+      // Peta dasar dan lapisan resmi yang ditampilkan langsung dari server pemiliknya
+      var map = L.map('map', { zoomSnap: 0.25 }).setView([0.4, 116.6], 7);
+      var bases = {
+        'Citra satelit (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri &mdash; Esri, Maxar, Earthstar Geographics' }),
+        'Abu-abu (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors' })
+      };
+      var activeBase = bases['Citra satelit (Esri)'].addTo(map);
+      L.control.scale({ imperial: false }).addTo(map);
+      var overlays = {
+        kawasan: { name: 'Kawasan hutan (Juni 2026)', layer: L.esri.dynamicMapLayer({ url: KHT + 'KWSHUTAN_AR_250K/MapServer', f: 'image', opacity: 0.55, attribution: 'Kementerian Kehutanan' }) },
+        pippib: { name: 'PIPPIB 2026 periode I', layer: L.esri.dynamicMapLayer({ url: KHT + 'PIPPIB_AR_250K/MapServer', f: 'image', opacity: 0.6 }) },
+        ppkh: { name: 'PPKH (Januari 2026)', layer: L.esri.dynamicMapLayer({ url: KHT + 'PPKH_AR_50K_012026/MapServer', f: 'image', opacity: 0.75 }) },
+        banjir: { name: 'Indeks bahaya banjir', layer: L.esri.imageMapLayer({ url: BNPB + 'INDEKS_BAHAYA_BANJIR/ImageServer', f: 'image', opacity: 0.6, attribution: 'InaRISK BNPB' }) },
+        longsor: { name: 'Indeks bahaya tanah longsor', layer: L.esri.imageMapLayer({ url: BNPB + 'INDEKS_BAHAYA_TANAHLONGSOR/ImageServer', f: 'image', opacity: 0.6 }) }
+      };
+      overlays.kawasan.layer.addTo(map);
+      var kabLayer = L.geoJSON(null, { style: { color: '#fff', weight: 1.2, fill: false, dashArray: '4 3' }, interactive: false }).addTo(map);
+      var siteLayer = new L.FeatureGroup().addTo(map);
+
+      var Panel = L.Control.extend({
+        options: { position: 'topright' },
+        onAdd: function () {
+          var d = L.DomUtil.create('div', 'wm-panel' + (window.innerWidth < 900 ? ' collapsed' : ''));
+          var h = '<header>Lapisan peta <span>▾</span></header><div class="wm-body">';
+          Object.keys(overlays).forEach(function (k) { h += '<label><input type="checkbox" data-k="' + k + '"' + (map.hasLayer(overlays[k].layer) ? ' checked' : '') + '>' + overlays[k].name + '</label>'; });
+          h += '<div class="wm-group">Peta dasar</div>';
+          Object.keys(bases).forEach(function (k, i) { h += '<label><input type="radio" name="base" value="' + k + '"' + (i === 0 ? ' checked' : '') + '>' + k + '</label>'; });
+          d.innerHTML = h + '</div>';
+          L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+          d.querySelector('header').addEventListener('click', function () { d.classList.toggle('collapsed'); });
+          d.querySelectorAll('input[data-k]').forEach(function (c) {
+            c.addEventListener('change', function () { var l = overlays[c.dataset.k].layer; if (c.checked) l.addTo(map); else map.removeLayer(l); legend(); });
+          });
+          d.querySelectorAll('input[name=base]').forEach(function (r) {
+            r.addEventListener('change', function () { map.removeLayer(activeBase); activeBase = bases[r.value].addTo(map); activeBase.bringToBack(); });
+          });
+          return d;
+        }
+      });
+      new Panel().addTo(map);
+      var legDiv;
+      var Legend = L.Control.extend({ options: { position: 'bottomright' }, onAdd: function () { legDiv = L.DomUtil.create('div', 'legend'); return legDiv; } });
+      new Legend().addTo(map);
+      function legend() {
+        var h = '';
+        if (map.hasLayer(overlays.kawasan.layer)) h += '<b>Kawasan hutan</b>' + [1, 2, 3, 4, 5, 6].map(function (k) { return '<div><i style="background:' + KAWASAN[k][1] + ';border:1px solid #bbb"></i>' + KAWASAN[k][0] + '</div>'; }).join('');
+        if (map.hasLayer(overlays.banjir.layer) || map.hasLayer(overlays.longsor.layer)) h += '<b>Indeks bahaya</b><div><i style="background:linear-gradient(90deg,#2b83ba,#ffffbf,#d7191c)"></i>rendah sampai tinggi</div>';
+        legDiv.innerHTML = h;
+      }
+      legend();
+
+      // Menggambar tapak
+      var drawer = new L.Draw.Polygon(map, { allowIntersection: false, showArea: true, shapeOptions: { color: '#ff3d00', weight: 3, fillOpacity: 0.1 } });
+      document.getElementById('drawBtn').addEventListener('click', function () { drawer.enable(); setStatus('Klik di peta untuk menambah titik, lalu klik titik pertama untuk menutup poligon.'); });
+      map.on(L.Draw.Event.CREATED, function (e) { setStatus(''); useSite(e.layer.toGeoJSON()); });
+      document.getElementById('demoBtn').addEventListener('click', function () {
+        useSite({ type: 'Feature', properties: { nama: 'Contoh tapak' }, geometry: { type: 'Polygon', coordinates: [DEMO.map(function (p) { return [p[1], p[0]]; }).concat([[DEMO[0][1], DEMO[0][0]]])] } });
+      });
+      document.getElementById('fileIn').addEventListener('change', function (e) {
+        var f = e.target.files[0]; if (!f) return;
+        var rd = new FileReader();
+        if (/\.zip$/i.test(f.name)) {
+          rd.onload = function () { shp(rd.result).then(function (gj) { useSite(Array.isArray(gj) ? gj[0] : gj); }).catch(function () { setStatus('File shapefile tidak bisa dibaca. Pastikan .zip berisi .shp, .shx, .dbf, dan .prj.'); }); };
+          rd.readAsArrayBuffer(f);
+        } else {
+          rd.onload = function () { try { useSite(JSON.parse(rd.result)); } catch (err) { setStatus('File GeoJSON tidak valid.'); } };
+          rd.readAsText(f);
+        }
+        e.target.value = '';
+      });
+
+      // Ambil semua cincin poligon (Polygon/MultiPolygon, Feature, atau FeatureCollection)
+      function polygonsOf(gj) {
+        var out = [];
+        (function walk(g) {
+          if (!g) return;
+          if (g.type === 'FeatureCollection') g.features.forEach(function (f) { walk(f.geometry); });
+          else if (g.type === 'Feature') walk(g.geometry);
+          else if (g.type === 'Polygon') out.push(g.coordinates);
+          else if (g.type === 'MultiPolygon') g.coordinates.forEach(function (p) { out.push(p); });
+        })(gj);
+        return out;
+      }
+      function inRing(x, y, ring) {
+        var ins = false;
+        for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          var xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+          if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) ins = !ins;
+        }
+        return ins;
+      }
+      function inPoly(x, y, poly) { if (!inRing(x, y, poly[0])) return false; for (var h = 1; h < poly.length; h++) if (inRing(x, y, poly[h])) return false; return true; }
+
+      // Ubin PNG dibaca ke canvas sekali, lalu disimpan di memori
+      function loadTile(set, ix, iy) {
+        var key = set + '_' + ix + '_' + iy;
+        if (cache[key]) return cache[key];
+        cache[key] = new Promise(function (res, rej) {
+          var im = new Image();
+          im.onload = function () {
+            var c = document.createElement('canvas'); c.width = c.height = meta.ukuran;
+            var g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+            res(g.getImageData(0, 0, meta.ukuran, meta.ukuran).data);
+          };
+          im.onerror = rej; im.src = 'assets/data/amdal/' + key + '.png';
+        });
+        return cache[key];
+      }
+
+      function useSite(gj) {
+        var polys = polygonsOf(gj);
+        if (!polys.length) { setStatus('Tidak ditemukan poligon di file tersebut.'); return; }
+        siteLayer.clearLayers();
+        var lyr = L.geoJSON({ type: 'MultiPolygon', coordinates: polys }, { style: { color: '#ff3d00', weight: 3, fillOpacity: 0.08 } }).addTo(siteLayer);
+        map.fitBounds(lyr.getBounds(), { padding: [40, 40], maxZoom: 14 });
+        analyse(polys, gj);
+      }
+
+      function analyse(polys, gj) {
+        var b = L.geoJSON({ type: 'MultiPolygon', coordinates: polys }).getBounds();
+        var R = meta.res, n = meta.ukuran, PAD = 3;                       // PAD sel untuk memeriksa "berbatasan langsung"
+        var c0 = Math.floor((b.getWest() - meta.x0) / R) - PAD, c1 = Math.ceil((b.getEast() - meta.x0) / R) + PAD;
+        var r0 = Math.floor((meta.y1 - b.getNorth()) / R) - PAD, r1 = Math.ceil((meta.y1 - b.getSouth()) / R) + PAD;
+        if (c1 - c0 > 4000 || r1 - r0 > 4000) { setStatus('Tapak terlalu besar. Gunakan tapak kurang dari sekitar 4° × 4°.'); return; }
+        var tilesNeeded = {};
+        for (var r = r0; r <= r1; r++) for (var c = c0; c <= c1; c++) tilesNeeded[Math.floor(c / n) + '_' + Math.floor(r / n)] = true;
+        var keys = Object.keys(tilesNeeded).filter(function (k) { return meta.ubin.some(function (u) { return u[0] + '_' + u[1] === k; }); });
+        if (!keys.length) { setStatus('Tapak berada di luar Kalimantan Timur.'); renderEmpty(); return; }
+        setStatus('Menganalisis tapak…');
+        var jobs = [];
+        keys.forEach(function (k) { ['a', 'b', 'c', 'd'].forEach(function (s) { var p = k.split('_'); jobs.push(loadTile(s, +p[0], +p[1]).then(function (d) { return [s + k, d]; })); }); });
+        Promise.all(jobs).then(function (res) {
+          var T = {}; res.forEach(function (x) { T[x[0]] = x[1]; });
+          var px = function (s, c, r) {                                    // nilai RGB satu sel; null jika ubin tidak ada
+            var k = s + Math.floor(c / n) + '_' + Math.floor(r / n), d = T[k]; if (!d) return null;
+            var i = ((r % n) * n + (c % n)) * 4; return [d[i], d[i + 1], d[i + 2]];
+          };
+          var W = c1 - c0 + 1, H = r1 - r0 + 1, mask = new Uint8Array(W * H), ncell = 0;
+          for (var r = 0; r < H; r++) for (var c = 0; c < W; c++) {
+            var x = meta.x0 + (c0 + c + 0.5) * R, y = meta.y1 - (r0 + r + 0.5) * R;
+            if (polys.some(function (p) { return inPoly(x, y, p); })) { mask[r * W + c] = 1; ncell++; }
+          }
+          if (!ncell) {                                                   // tapak lebih kecil dari satu sel: pakai sel di titik tengahnya
+            var cc = b.getCenter(); mask[Math.floor((meta.y1 - cc.lat) / R - r0) * W + Math.floor((cc.lng - meta.x0) / R - c0)] = 1; ncell = 1;
+          }
+          var S = { cells: 0, luas: 0, kawasan: {}, pippib: {}, ppkh: {}, bahaya: { banjir: [0, 0, 0], longsor: [0, 0, 0], karhutla: [0, 0, 0] },
+                    tutupan: {}, kab: {}, dSungai: 1e9, dPantai: 1e9, dBangun: 1e9, sempadanSungai: 0, sempadanPantai: 0, luar: 0, tetanggaLindung: {} };
+          for (var r = 0; r < H; r++) for (var c = 0; c < W; c++) {
+            var gc = c0 + c, gr = r0 + r, lat = meta.y1 - (gr + 0.5) * R;
+            var aCell = Math.pow(R * 111320, 2) * Math.cos(lat * Math.PI / 180) / 1e4;   // luas sel (ha)
+            var A = px('a', gc, gr), B = px('b', gc, gr), C = px('c', gc, gr), D = px('d', gc, gr);
+            if (!mask[r * W + c]) {
+              if (A && (A[0] === 1 || A[0] === 2)) {                      // kawasan lindung di sekitar tapak (≤ 3 sel)
+                var near = false;
+                for (var dr = -PAD; dr <= PAD && !near; dr++) for (var dc = -PAD; dc <= PAD && !near; dc++) {
+                  var rr = r + dr, c2 = c + dc; if (rr >= 0 && rr < H && c2 >= 0 && c2 < W && mask[rr * W + c2]) near = true;
+                }
+                if (near) S.tetanggaLindung[A[0]] = true;
+              }
+              continue;
+            }
+            S.cells++; S.luas += aCell;
+            if (!D || D[1] === 0) { S.luar += aCell; continue; }
+            S.kab[D[1]] = (S.kab[D[1]] || 0) + aCell;
+            S.kawasan[A[0]] = (S.kawasan[A[0]] || 0) + aCell;
+            if (A[1]) S.pippib[A[1]] = (S.pippib[A[1]] || 0) + aCell;
+            if (A[2]) S.ppkh[A[2]] = (S.ppkh[A[2]] || 0) + aCell;
+            [['banjir', 0], ['longsor', 1], ['karhutla', 2]].forEach(function (h) {
+              var v = B[h[1]]; if (v) S.bahaya[h[0]][v <= 84 ? 0 : v <= 167 ? 1 : 2] += aCell;
+            });
+            S.tutupan[C[0]] = (S.tutupan[C[0]] || 0) + aCell;
+            var ds = C[1] * 20, dp = C[2] * 20, db = D[0] * 20;
+            S.dSungai = Math.min(S.dSungai, ds); S.dPantai = Math.min(S.dPantai, dp); S.dBangun = Math.min(S.dBangun, db);
+            if (ds <= 100) S.sempadanSungai += aCell;
+            if (dp <= 100) S.sempadanPantai += aCell;
+          }
+          S.luasPoligon = geoArea(polys);
+          setStatus('');
+          render(S, gj, polys);
+          fetchPPKH(polys);
+        }).catch(function () { setStatus('Data batasan gagal dimuat. Muat ulang halaman lalu coba lagi.'); });
+      }
+
+      // Luas geodesik poligon (ha), rumus luas bola sederhana
+      function geoArea(polys) {
+        var Rr = 6378137, tot = 0;
+        polys.forEach(function (p) {
+          p.forEach(function (ring, ri) {
+            var s = 0;
+            for (var i = 0; i < ring.length - 1; i++) {
+              var a = ring[i], b2 = ring[i + 1];
+              s += (b2[0] - a[0]) * Math.PI / 180 * (2 + Math.sin(a[1] * Math.PI / 180) + Math.sin(b2[1] * Math.PI / 180));
+            }
+            tot += (ri === 0 ? 1 : -1) * Math.abs(s * Rr * Rr / 2);
+          });
+        });
+        return tot / 1e4;
+      }
+
+      function renderEmpty() {
+        document.getElementById('report').innerHTML = '<p class="kosong">Tapak berada di luar wilayah Kalimantan Timur, jadi tidak bisa dianalisis.</p>';
+      }
+
+      function render(S, gj, polys) {
+        var L0 = S.luas - S.luar, pct = function (v) { return L0 ? v / L0 * 100 : 0; };
+        var rows = [], add = function (st, judul, nilai, ket, dasar) { rows.push({ st: st, judul: judul, nilai: nilai, ket: ket, dasar: dasar || '–' }); };
+        var ha = function (v) { return fmt(v, v < 10 ? 1 : 0) + ' ha (' + fmt(pct(v), 0) + '%)'; };
+        var lindungDalam = false, lindungBatas = false, alasan = [];
+
+        // Kawasan hutan
+        var kk = S.kawasan[1] || 0, hl = S.kawasan[2] || 0, hp = (S.kawasan[3] || 0) + (S.kawasan[4] || 0), hpk = S.kawasan[5] || 0;
+        if (kk) { add('merah', 'Kawasan konservasi', ha(kk), 'Kegiatan sangat dibatasi dan pada umumnya tidak dapat diberikan untuk kegiatan seperti tambang atau perkebunan.', 'UU No. 5/1990'); lindungDalam = true; alasan.push('kawasan konservasi'); }
+        if (hl) { add('merah', 'Hutan lindung', ha(hl), 'Penambangan dengan pola terbuka dilarang. Penggunaan lain memerlukan Persetujuan Penggunaan Kawasan Hutan.', 'UU No. 41/1999'); lindungDalam = true; alasan.push('hutan lindung'); }
+        if (hp) add('kuning', 'Hutan produksi tetap dan terbatas', ha(hp), 'Kegiatan non-kehutanan memerlukan Persetujuan Penggunaan Kawasan Hutan (PPKH).', 'PP No. 23/2021');
+        if (hpk) add('kuning', 'Hutan produksi yang dapat dikonversi', ha(hpk), 'Dapat dilepaskan untuk kegiatan non-kehutanan melalui pelepasan kawasan hutan, atau digunakan melalui PPKH.', 'PP No. 23/2021');
+        if (!kk && !hl && !hp && !hpk) add('hijau', 'Kawasan hutan', 'Tidak bertampalan', 'Tapak berada di Areal Penggunaan Lain (APL) atau tubuh air.');
+        if (!lindungDalam && (S.tetanggaLindung[1] || S.tetanggaLindung[2])) {
+          lindungBatas = true; alasan.push('berbatasan dengan ' + (S.tetanggaLindung[1] ? 'kawasan konservasi' : 'hutan lindung'));
+          add('kuning', 'Berbatasan dengan kawasan lindung', '≤ ' + Math.round(3 * meta.res * 111320) + ' m', 'Tapak berada sangat dekat dengan ' + (S.tetanggaLindung[1] ? 'kawasan konservasi' : 'hutan lindung') + '. Kegiatan yang berbatasan langsung dengan kawasan lindung pada umumnya wajib AMDAL.', 'PermenLHK No. 4/2021');
+        }
+        // PIPPIB
+        var pp = Object.keys(S.pippib);
+        if (pp.length) add('merah', 'PIPPIB (moratorium izin baru)', ha(pp.reduce(function (s, k) { return s + S.pippib[k]; }, 0)),
+          'Bertampalan dengan ' + pp.map(function (k) { return PIPPIB[k]; }).join(', ') + '. Izin baru di areal PIPPIB dihentikan, kecuali untuk kegiatan yang dikecualikan.', 'Inpres No. 5/2019');
+        else add('hijau', 'PIPPIB (moratorium izin baru)', 'Tidak bertampalan', '', 'Inpres No. 5/2019');
+        if (S.pippib[3]) { lindungDalam = true; alasan.push('gambut dalam PIPPIB'); }
+        // PPKH yang sudah ada
+        var pk = (S.ppkh[1] || 0) + (S.ppkh[2] || 0) + (S.ppkh[3] || 0);
+        if (pk) add('kuning', 'PPKH yang sudah ada', ha(pk), (S.ppkh[1] ? 'Termasuk areal tambang. ' : '') + 'Periksa kemungkinan tumpang tindih dengan pemegang persetujuan lain (lihat bagian D).', 'PP No. 23/2021');
+        // Sempadan
+        if (S.sempadanSungai) { add('merah', 'Sempadan sungai', ha(S.sempadanSungai), 'Bagian tapak berjarak ≤ 100 m dari sungai. Sempadan sungai termasuk kawasan perlindungan setempat (50–100 m di luar kawasan perkotaan).', 'Permen PUPR No. 28/2015'); lindungDalam = true; alasan.push('sempadan sungai'); }
+        if (S.sempadanPantai) { add('merah', 'Sempadan pantai', ha(S.sempadanPantai), 'Bagian tapak berjarak ≤ 100 m dari garis pantai.', 'Perpres No. 51/2016'); lindungDalam = true; alasan.push('sempadan pantai'); }
+        if (!S.sempadanSungai && !S.sempadanPantai) add('hijau', 'Sempadan sungai dan pantai', 'Di luar sempadan', 'Sungai terdekat ' + jarak(S.dSungai) + ', pantai terdekat ' + jarak(S.dPantai) + '.', 'Permen PUPR No. 28/2015; Perpres No. 51/2016');
+        // Bencana
+        var bah = { banjir: 'Banjir', longsor: 'Tanah longsor', karhutla: 'Kebakaran hutan dan lahan' }, tinggi = [];
+        Object.keys(bah).forEach(function (k) { if (pct(S.bahaya[k][2]) >= 10) tinggi.push(bah[k].toLowerCase() + ' ' + fmt(pct(S.bahaya[k][2]), 0) + '%'); });
+        if (tinggi.length) add('kuning', 'Rawan bencana', 'Bahaya tinggi', 'Bagian tapak dengan indeks bahaya tinggi: ' + tinggi.join(', ') + '. Perlu kajian mitigasi dalam dokumen lingkungan.');
+        else add('hijau', 'Rawan bencana', 'Rendah sampai sedang', 'Tidak ada bahaya tinggi yang mencakup ≥ 10% tapak.');
+        // Tutupan lahan dan permukiman
+        var hutan = (S.tutupan[10] || 0), mang = (S.tutupan[95] || 0);
+        if (mang) add('kuning', 'Mangrove', ha(mang), 'Ekosistem mangrove memiliki fungsi perlindungan pantai dan stok karbon tinggi.');
+        if (pct(hutan) >= 50) add('kuning', 'Tutupan pohon', ha(hutan), 'Lebih dari separuh tapak masih berupa tutupan pohon, sehingga kegiatan berpotensi menyebabkan deforestasi.');
+        if (S.dBangun <= 500) add('kuning', 'Dekat permukiman', jarak(S.dBangun), 'Lahan terbangun berada dalam jarak ≤ 500 m. Dampak debu, kebisingan, dan sosial perlu dikaji.');
+        else add('hijau', 'Jarak ke permukiman', jarak(S.dBangun), 'Lahan terbangun terdekat berjarak lebih dari 500 m.');
+
+        var urut = ['merah', 'kuning', 'hijau'];
+        rows.sort(function (a, b) { return urut.indexOf(a.st) - urut.indexOf(b.st); });
+        var worst = rows[0].st;
+        var kabUtama = Object.keys(S.kab).sort(function (a, b) { return S.kab[b] - S.kab[a]; }).map(function (k) { return meta.kabupaten[k]; });
+        var now = new Date(), p2 = function (v) { return String(v).padStart(2, '0'); };
+        var nomor = 'TPK-' + now.getFullYear() + p2(now.getMonth() + 1) + p2(now.getDate()) + '-' + p2(now.getHours()) + p2(now.getMinutes());
+        var tgl = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        var c0 = L.geoJSON({ type: 'MultiPolygon', coordinates: polys }).getBounds().getCenter();
+        var doc = (lindungDalam || lindungBatas)
+          ? '<div class="v">INDIKASI WAJIB AMDAL</div>Tapak berada di dalam atau berbatasan langsung dengan kawasan lindung (' + alasan.join(', ') + '). Menurut PP No. 22/2021 dan PermenLHK No. 4/2021, kegiatan di lokasi seperti ini pada umumnya wajib AMDAL, apa pun skalanya.'
+          : '<div class="v">DITENTUKAN OLEH JENIS DAN SKALA KEGIATAN</div>Lokasi tidak memicu kewajiban AMDAL. Dokumen yang dibutuhkan (AMDAL, UKL-UPL, atau SPPL) mengikuti daftar jenis dan skala usaha di Lampiran I PermenLHK No. 4/2021.';
+
+        var h = '<div class="aksi"><button type="button" id="printBtn">Cetak atau simpan PDF</button><button type="button" id="dlBtn">Unduh tapak (GeoJSON)</button></div>';
+        h += '<table class="id"><tr><td>Nomor penapisan</td><td>' + nomor + '</td></tr><tr><td>Tanggal</td><td>' + tgl + '</td></tr>' +
+          '<tr><td>Luas tapak</td><td>' + fmt(S.luasPoligon, S.luasPoligon < 10 ? 1 : 0) + ' ha</td></tr><tr><td>Kabupaten/kota</td><td>' + (kabUtama.join(', ') || 'di luar Kaltim') + (S.luar > 0.05 * S.luas ? ' (sebagian di luar Kaltim)' : '') + '</td></tr>' +
+          '<tr><td>Titik tengah</td><td>' + Math.abs(c0.lat).toFixed(4).replace('.', ',') + '° ' + (c0.lat < 0 ? 'LS' : 'LU') + ', ' + c0.lng.toFixed(4).replace('.', ',') + '° BT</td></tr>' +
+          '<tr><td>Hasil umum</td><td><span class="st ' + worst + '">' + STAT[worst] + '</span></td></tr></table>';
+        h += '<h3>A. Hasil pemeriksaan per kriteria</h3><table class="f"><tr><th style="width:24px">No.</th><th>Kriteria</th><th>Hasil</th><th>Status</th><th>Dasar hukum</th></tr>' + rows.map(function (x, i) {
+          return '<tr><td class="c">' + (i + 1) + '</td><td><b>' + x.judul + '</b>' + (x.ket ? '<div class="ket">' + x.ket + '</div>' : '') + '</td><td class="r">' + x.nilai + '</td><td><span class="st ' + x.st + '">' + STAT[x.st] + '</span></td><td class="ket">' + x.dasar + '</td></tr>';
+        }).join('') + '</table>';
+
+        h += '<h3>B. Indeks bahaya bencana (InaRISK)</h3><table class="f"><tr><th>Jenis bahaya</th><th>Rendah</th><th>Sedang</th><th>Tinggi</th><th>Tidak terpetakan</th></tr>' + Object.keys(bah).map(function (k) {
+          var v = S.bahaya[k], t = L0 || 1, sisa = Math.max(0, 100 - (v[0] + v[1] + v[2]) / t * 100);
+          return '<tr><td>' + bah[k] + '</td><td class="r">' + fmt(v[0] / t * 100, 0) + '%</td><td class="r">' + fmt(v[1] / t * 100, 0) + '%</td><td class="r"><b>' + fmt(v[2] / t * 100, 0) + '%</b></td><td class="r">' + fmt(sisa, 0) + '%</td></tr>';
+        }).join('') + '</table>';
+
+        h += '<h3>C. Tutupan lahan (ESA WorldCover 2021)</h3><table class="f"><tr><th>Tutupan</th><th>Luas</th><th>Porsi</th></tr>' + Object.keys(S.tutupan).filter(function (k) { return TUTUPAN[k]; }).sort(function (a, b) { return S.tutupan[b] - S.tutupan[a]; }).map(function (k) {
+          return '<tr><td>' + TUTUPAN[k] + '</td><td class="r">' + fmt(S.tutupan[k], S.tutupan[k] < 10 ? 1 : 0) + ' ha</td><td class="r">' + fmt(pct(S.tutupan[k]), 0) + '%</td></tr>';
+        }).join('') + '</table>';
+
+        h += '<h3>D. Persetujuan penggunaan kawasan hutan di tapak</h3><div id="ppkhList" class="ket">Memuat daftar dari Geoportal Kementerian Kehutanan…</div>';
+        h += '<h3>E. Kesimpulan penapisan dokumen lingkungan</h3><div class="stempel">' + doc + '</div>';
+        document.getElementById('report').innerHTML = h;
+        document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+        document.getElementById('dlBtn').addEventListener('click', function () {
+          var a = document.createElement('a'); a.download = 'tapak.geojson';
+          a.href = URL.createObjectURL(new Blob([JSON.stringify({ type: 'Feature', properties: {}, geometry: { type: 'MultiPolygon', coordinates: polys } })], { type: 'application/geo+json' }));
+          a.click();
+        });
+        if (window.innerWidth <= 1100) document.getElementById('lembar').scrollIntoView({ behavior: 'smooth' });
+      }
+      function jarak(m) { return m >= 5000 ? '≥ 5 km' : m === 0 ? 'di dalam tapak' : m >= 1000 ? fmt(m / 1000, 1) + ' km' : Math.round(m) + ' m'; }
+
+      // Nama pemegang PPKH diambil langsung dari layanan resmi
+      function fetchPPKH(polys) {
+        var geom = { rings: [].concat.apply([], polys), spatialReference: { wkid: 4326 } };
+        var q = function (id) {
+          var body = new URLSearchParams({ geometry: JSON.stringify(geom), geometryType: 'esriGeometryPolygon', inSR: '4326', spatialRel: 'esriSpatialRelIntersects',
+                                           outFields: 'NAMA_PPKH,JENIS_PPKH,STATUS,LUAS_PPKH', returnGeometry: 'false', f: 'json' });
+          return fetch(KHT + 'PPKH_AR_50K_012026/MapServer/' + id + '/query', { method: 'POST', body: body }).then(function (r) { return r.json(); });
+        };
+        Promise.all([q(1), q(2)]).then(function (res) {
+          var list = [].concat(res[0].features || [], (res[1].features || []).map(function (f) { f.attributes.JENIS_PPKH = 'Eksplorasi'; return f; }));
+          var el = document.getElementById('ppkhList'); if (!el) return;
+          el.outerHTML = list.length ? '<table class="f" id="ppkhList"><tr><th>Pemegang</th><th>Jenis</th><th>Luas</th><th>Status</th></tr>' + list.map(function (f) {
+            var a = f.attributes; return '<tr><td>' + a.NAMA_PPKH + '</td><td>' + a.JENIS_PPKH + '</td><td class="r">' + fmt(a.LUAS_PPKH || 0, 0) + ' ha</td><td>' + (a.STATUS || '-') + '</td></tr>';
+          }).join('') + '</table>' : '<div class="ket" id="ppkhList">Tidak ada persetujuan penggunaan kawasan hutan yang bertampalan dengan tapak.</div>';
+        }).catch(function () {
+          var el = document.getElementById('ppkhList'); if (el) el.textContent = 'Daftar tidak dapat dimuat dari Geoportal Kementerian Kehutanan saat ini.';
+        });
+      }
+
+      Promise.all([
+        fetch('assets/data/amdal/meta.json').then(function (r) { return r.json(); }),
+        fetch('assets/data/amdal/kaltim.geojson').then(function (r) { return r.json(); })
+      ]).then(function (x) {
+        meta = x[0]; kabLayer.addData(x[1]);
+        if (meta.contoh) DEMO = meta.contoh;
+        if (!siteLayer.getLayers().length) map.fitBounds(kabLayer.getBounds(), { padding: [10, 10] });
+      }).catch(function () { setStatus('Data dasar aplikasi gagal dimuat.'); });
+    })();
+  </script>
+</body>
+</html>

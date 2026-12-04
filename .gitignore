@@ -1,0 +1,5 @@
+# File bantu lokal, tidak ikut ke GitHub
+Buka Portofolio 2.bat
+build_v2.py
+_*.html
+__pycache__/

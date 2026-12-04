@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script src="file-shim.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Udara Jabodetabek</title>
+  <meta name="description" content="Kualitas udara per jam dan prakiraan 5 hari untuk 13 kabupaten/kota di Jabodetabek, dalam Indeks Standar Pencemar Udara (ISPU).">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <style>
+    :root { --paper: #F5F6F1; --ink: #142720; --muted: #5b6964; --line: #D8DBCF; --papan: #111816; --papan2: #1c2622; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { background: var(--paper); color: var(--ink); font: 14px/1.5 "Segoe UI", Arial, sans-serif; }
+    .kepala { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; padding: 12px 18px 10px; border-bottom: 2px solid var(--ink); }
+    .kepala h1 { margin: 0; font-size: 1.25rem; }
+    .kepala span { color: var(--muted); font-size: .85rem; }
+    .kepala .kanan { margin-left: auto; display: flex; gap: 16px; font-size: .88rem; }
+    .kepala a, .kepala button { color: #8a6420; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: none; }
+    .kepala a:hover, .kepala button:hover { text-decoration: underline; }
+    .status { padding: 6px 18px; font-size: .82rem; background: #f3ead3; display: none; }
+
+    body { display: flex; flex-direction: column; height: 100vh; }
+    .tata { flex: 1; min-height: 0; display: grid; grid-template-columns: 340px 1fr; }
+    .kiri { background: var(--papan); color: #e8ece9; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 9px; overflow-y: auto; min-height: 0; }
+    .papan-judul { font-size: .72rem; letter-spacing: .14em; color: #9fb0a8; border-bottom: 1px solid #2c3833; padding-bottom: 6px; }
+    .lokasi { font-size: 1.05rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .waktu { font-size: .74rem; color: #9fb0a8; }
+    .angka { text-align: center; font: 700 4rem/1 "Consolas", "Courier New", monospace; letter-spacing: -.02em; margin: 4px 0 0; }
+    .kat { display: block; text-align: center; font-weight: 700; font-size: 1rem; padding: 4px; margin-top: 4px; }
+    .krit { font-size: .76rem; color: #b8c6bf; text-align: center; }
+    .skala { position: relative; margin-top: 4px; }
+    .skala .seg { display: flex; height: 10px; }
+    .skala .seg i { display: block; height: 100%; }
+    .skala .tanda { position: absolute; top: -7px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 7px solid #fff; transform: translateX(-6px); }
+    .skala .lab { display: flex; justify-content: space-between; font-size: .68rem; color: #8fa199; margin-top: 3px; font-family: "Consolas", monospace; }
+    table.par { width: 100%; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
+    table.par td { padding: 3px 4px; border-bottom: 1px solid #2c3833; }
+    table.par td:nth-child(2), table.par td:nth-child(3) { text-align: right; font-family: "Consolas", monospace; }
+    table.par tr.kr td { color: #fff; font-weight: 700; }
+    table.par .kot { display: inline-block; width: 9px; height: 9px; margin-right: 7px; }
+    .anjuran { font-size: .76rem; line-height: 1.45; color: #c9d3ce; }
+    .anjuran b { color: #fff; display: block; margin-top: 4px; font-size: .8rem; }
+
+    .kanan-isi { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .tengah { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 300px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .peringkat { display: flex; flex-direction: column; min-height: 0; padding: 10px 14px; border-left: 1px solid var(--line); background: var(--paper); }
+    .peringkat h2 { font-size: .92rem; margin: 0 0 6px; }
+    .rank-wrap { flex: 1; min-height: 0; overflow-y: auto; }
+    .cara { margin-top: 8px; }
+    .cara summary { cursor: pointer; color: #8a6420; font-size: .84rem; font-weight: 600; }
+    .tab { display: flex; gap: 2px 18px; flex-wrap: wrap; align-items: baseline; padding: 10px 18px 0; font-size: .9rem; }
+    .tab > span { color: var(--muted); font-size: .82rem; }
+    .tab button { background: none; border: 0; padding: 4px 0 6px; font: inherit; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; }
+    .tab button.on { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
+    .catatan { font-size: .8rem; color: var(--muted); padding: 2px 18px 8px; min-height: 1.2em; }
+    #map { min-height: 0; background: #e5e8e4; }
+    .waktu-wrap { padding: 8px 18px 10px; }
+    .waktu-wrap .baris span { font-weight: 600; }
+    .waktu-wrap .baris { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: .85rem; }
+    .waktu-wrap .baris b { font-size: .95rem; }
+    .waktu-wrap button { background: none; border: 0; color: #8a6420; font: inherit; font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+    .pita { display: grid; grid-auto-flow: column; gap: 1px; margin-top: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .pita .hari { font-size: .72rem; color: var(--muted); white-space: nowrap; }
+    .pita .sel { height: 26px; min-width: 6px; cursor: pointer; }
+    .pita .sel.pilih { outline: 2px solid var(--ink); outline-offset: 1px; position: relative; z-index: 1; }
+    .pita .sel.jam0 { margin-left: 3px; }
+    .bawah { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 10px 18px 24px; }
+    .bawah h2 { font-size: .95rem; margin: 0 0 6px; }
+    table.rank { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    table.rank td { padding: 3px 6px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: .84rem; }
+    table.rank tr:hover td, table.rank tr.on td { background: #e9ebe3; }
+    table.rank td.n { color: var(--muted); width: 26px; text-align: right; }
+    table.rank td.v { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; width: 110px; }
+    table.rank .kot { display: inline-block; width: 10px; height: 10px; margin-left: 8px; vertical-align: -1px; }
+    .ket { font-size: .8rem; color: var(--muted); line-height: 1.6; margin: 0; }
+    .lbl { font: 700 11px/1 "Segoe UI", Arial, sans-serif; padding: 2px 4px; border: 1px solid rgba(0,0,0,.3); white-space: nowrap; }
+    .legenda { background: #fff; border: 1px solid #c9ccc2; padding: 6px 8px; font: 11px/1.3 "Segoe UI", Arial, sans-serif; }
+    .legenda .s { display: flex; }
+    .legenda .s div { text-align: center; padding: 0 3px; }
+    .legenda .s i { display: block; height: 8px; margin-bottom: 3px; }
+
+    @media (max-width: 900px) {
+      body { display: block; height: auto; }
+      .tata { grid-template-columns: 1fr; }
+      .tengah { grid-template-columns: 1fr; }
+      #map { height: 50vh; }
+      .peringkat { border-left: 0; border-top: 1px solid var(--line); }
+      .angka { font-size: 4.2rem; }
+    }
+  </style>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+
+  <header class="kepala">
+    <h1>Udara Jabodetabek</h1>
+    <span>Indeks Standar Pencemar Udara per jam dan prakiraan 5 hari</span>
+    <div class="kanan">
+      <button type="button" id="locBtn">Lokasi saya</button>
+      <a href="project-aqi-jabodetabek.html">Tentang data ini</a>
+    </div>
+  </header>
+  <div class="status" id="status"></div>
+
+  <div class="tata">
+    <section class="kiri" aria-live="polite">
+      <div class="papan-judul">INDEKS STANDAR PENCEMAR UDARA</div>
+      <div>
+        <div class="lokasi" id="pLok">Memuat data…</div>
+        <div class="waktu" id="pWaktu"></div>
+      </div>
+      <div>
+        <div class="angka" id="pAngka">–</div>
+        <span class="kat" id="pKat" style="background:#2c3833">–</span>
+        <div class="krit" id="pKrit" style="margin-top:6px"></div>
+      </div>
+      <div class="skala" id="pSkala"></div>
+      <table class="par" id="pPar"></table>
+      <div class="anjuran" id="pAnj"></div>
+    </section>
+
+    <section class="kanan-isi">
+      <div class="tab" id="chips" role="group" aria-label="Pilih parameter"><span>Tampilkan</span></div>
+      <div class="catatan" id="parnote"></div>
+      <div class="tengah">
+        <div id="map" role="region" aria-label="Peta kualitas udara Jabodetabek"></div>
+        <aside class="peringkat">
+          <h2>Peringkat kabupaten/kota</h2>
+          <div class="rank-wrap"><table class="rank" id="rank"></table></div>
+          <details class="cara"><summary>Cara membaca dan sumber data</summary>
+            <p class="ket">Klik kabupaten/kota di peta atau di tabel ini untuk melihatnya di papan kiri, atau klik titik mana saja di peta. Kotak warna di bawah peta menunjukkan kategori udara di lokasi terpilih setiap jam sampai lima hari ke depan.</p>
+            <p class="ket" style="margin-top:6px">ISPU dihitung dari rata-rata 24 jam terakhir setiap parameter sesuai PermenLHK No. P.14/2020, lalu diambil nilai tertinggi. Data dari model atmosfer CAMS (Copernicus) melalui Open-Meteo dengan resolusi sekitar 40 km, jadi angkanya perkiraan model, bukan pengukuran stasiun.</p>
+          </details>
+        </aside>
+      </div>
+      <div class="waktu-wrap">
+        <div class="baris"><b id="tlabel">Memuat data…</b><span>Klik kotak untuk memilih jam, atau <button type="button" id="nowBtn">kembali ke sekarang</button></span></div>
+        <div class="pita" id="pita" aria-label="Pilihan jam"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script>
+    (function () {
+      var API = 'https://air-quality-api.open-meteo.com/v1/air-quality';
+      var VARS = ['pm2_5', 'pm10', 'nitrogen_dioxide', 'ozone', 'sulphur_dioxide', 'carbon_monoxide'];
+      // Batas konsentrasi rata-rata 24 jam (µg/m³) untuk ISPU 50, 100, 200, 300, dan 500, PermenLHK P.14/2020 Lampiran I
+      var BP = {
+        pm2_5: [15.5, 55.4, 150.4, 250.4, 500], pm10: [50, 150, 350, 420, 500], sulphur_dioxide: [52, 180, 400, 800, 1200],
+        carbon_monoxide: [4000, 8000, 15000, 30000, 45000], ozone: [120, 235, 400, 800, 1000], nitrogen_dioxide: [80, 200, 1130, 2260, 3000]
+      };
+      var IDX = [0, 50, 100, 200, 300, 500];
+      var NAMA = { ispu: 'ISPU', pm2_5: 'PM2.5', pm10: 'PM10', nitrogen_dioxide: 'NO₂', ozone: 'O₃', sulphur_dioxide: 'SO₂', carbon_monoxide: 'CO' };
+      // Kategori dan anjuran dari Lampiran II PermenLHK P.14/2020
+      var CAT = [
+        { max: 50, nama: 'Baik', warna: '#2e9e48', teks: '#fff', sens: 'Sangat baik untuk melakukan kegiatan di luar.', semua: 'Sangat baik untuk melakukan kegiatan di luar.' },
+        { max: 100, nama: 'Sedang', warna: '#1f6fd1', teks: '#fff', sens: 'Kurangi aktivitas fisik yang terlalu lama atau berat.', semua: 'Masih dapat beraktivitas di luar.' },
+        { max: 200, nama: 'Tidak Sehat', warna: '#f2c200', teks: '#111', sens: 'Boleh beraktivitas di luar, tetapi lebih sering beristirahat dan pilih aktivitas ringan. Amati gejala batuk atau napas sesak. Penderita asma dan penyakit jantung perlu lebih waspada.', semua: 'Kurangi aktivitas fisik yang terlalu lama di luar ruangan.' },
+        { max: 300, nama: 'Sangat Tidak Sehat', warna: '#d62828', teks: '#fff', sens: 'Hindari semua aktivitas di luar. Perbanyak aktivitas di dalam ruangan atau jadwalkan ulang ke waktu dengan udara yang lebih baik.', semua: 'Hindari aktivitas fisik yang terlalu lama di luar ruangan dan pertimbangkan beraktivitas di dalam ruangan.' },
+        { max: 1e9, nama: 'Berbahaya', warna: '#1b1b1b', teks: '#fff', sens: 'Tetap di dalam ruangan dan hanya melakukan sedikit aktivitas.', semua: 'Hindari semua aktivitas di luar.' }
+      ];
+      var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      var BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+      var catOf = function (v) { for (var i = 0; i < CAT.length; i++) if (v <= CAT[i].max) return CAT[i]; return CAT[CAT.length - 1]; };
+      // Warna angka di papan gelap: kategori Berbahaya memakai merah tua agar tetap terbaca
+      var warnaAngka = function (c) { return c.nama === 'Berbahaya' ? '#ff6b6b' : c.warna; };
+      function ispu(par, c) {
+        if (c === null || c === undefined || isNaN(c)) return null;
+        var b = [0].concat(BP[par]);
+        for (var i = 1; i < b.length; i++) {
+          if (c <= b[i]) return Math.round(IDX[i - 1] + (IDX[i] - IDX[i - 1]) * (c - b[i - 1]) / (b[i] - b[i - 1]));
+        }
+        return 500;
+      }
+      // Rata-rata 24 jam ke belakang; butuh minimal 18 jam data agar dianggap sah
+      function rolling24(arr) {
+        return arr.map(function (_, i) {
+          var s = 0, n = 0;
+          for (var j = Math.max(0, i - 23); j <= i; j++) if (arr[j] !== null && arr[j] !== undefined) { s += arr[j]; n++; }
+          return n >= 18 ? s / n : null;
+        });
+      }
+      // Ubah data per jam dari API menjadi rata-rata 24 jam, ISPU per parameter, ISPU gabungan, dan parameter kritis
+      function process(h) {
+        var o = { time: h.time, avg: {}, sub: {}, ispu: [], kritis: [] };
+        VARS.forEach(function (v) { o.avg[v] = rolling24(h[v]); o.sub[v] = o.avg[v].map(function (c) { return ispu(v, c); }); });
+        h.time.forEach(function (_, i) {
+          var best = null, who = null;
+          VARS.forEach(function (v) { var x = o.sub[v][i]; if (x !== null && (best === null || x > best)) { best = x; who = v; } });
+          o.ispu.push(best); o.kritis.push(who);
+        });
+        return o;
+      }
+      function fetchPoints(pts) {
+        var q = '?latitude=' + pts.map(function (p) { return p[0]; }).join(',') + '&longitude=' + pts.map(function (p) { return p[1]; }).join(',') +
+          '&hourly=' + VARS.join(',') + '&past_days=1&forecast_days=5&timezone=Asia%2FJakarta';
+        return fetch(API + q).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (d) { return (Array.isArray(d) ? d : [d]).map(function (x) { return process(x.hourly); }); });
+      }
+
+      var state = { par: 'ispu', t: 0, times: [], start: 0, kab: [], sel: null };
+      var valueAt = function (o, i) { return state.par === 'ispu' ? o.ispu[i] : o.sub[state.par][i]; };
+      var el = function (id) { return document.getElementById(id); };
+
+      // Peta
+      var map = L.map('map', { zoomSnap: 0.25 }).setView([-6.35, 106.82], 10);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 16, attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors | Data udara: CAMS melalui Open-Meteo'
+      }).addTo(map);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, pane: 'shadowPane' }).addTo(map);
+      L.control.scale({ imperial: false }).addTo(map);
+      var polyLayer = L.layerGroup().addTo(map), labelLayer = L.layerGroup().addTo(map), pointLayer = L.layerGroup().addTo(map);
+      var Legend = L.Control.extend({
+        options: { position: 'bottomleft' },
+        onAdd: function () {
+          var d = L.DomUtil.create('div', 'legenda');
+          d.innerHTML = '<div class="s">' + CAT.map(function (c, i) {
+            return '<div><i style="background:' + c.warna + '"></i>' + c.nama + '<br><span style="color:#777">' + (i ? CAT[i - 1].max + 1 : 0) + (c.max < 1e9 ? '–' + c.max : '+') + '</span></div>';
+          }).join('') + '</div>';
+          return d;
+        }
+      });
+      new Legend().addTo(map);
+
+      var chips = el('chips');
+      Object.keys(NAMA).forEach(function (k) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = NAMA[k]; b.dataset.k = k;
+        if (k === 'ispu') b.className = 'on';
+        b.addEventListener('click', function () {
+          state.par = k; chips.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x.dataset.k === k); }); render();
+        });
+        chips.appendChild(b);
+      });
+
+      var tlabel = el('tlabel');
+      function timeText(s) {
+        var d = new Date(s + ':00'), now = state.times[state.start];
+        return HARI[d.getDay()] + ', ' + d.getDate() + ' ' + BLN[d.getMonth()] + ', pukul ' + String(d.getHours()).padStart(2, '0') + '.00 WIB' + (s === now ? ' (sekarang)' : '');
+      }
+      el('nowBtn').addEventListener('click', function () { state.t = state.start; render(); });
+
+      function fmtConc(a) { return a === null ? '–' : a.toLocaleString('id-ID', { maximumFractionDigits: a < 10 ? 1 : 0 }); }
+      function labelOf(o, i) {
+        if (state.par === 'ispu') { var v = o.ispu[i]; return v === null ? '–' : String(v); }
+        var a = o.avg[state.par][i]; return a === null ? '–' : fmtConc(a) + ' µg/m³';
+      }
+      function parNote(t) {
+        var e = el('parnote');
+        if (state.par !== 'ispu') {
+          e.textContent = 'Angka di peta adalah konsentrasi rata-rata 24 jam ' + NAMA[state.par] + ', dengan warna kategori ISPU untuk ' + NAMA[state.par] + ' saja.';
+          return;
+        }
+        var n = {};
+        state.kab.forEach(function (k) { var p = k.data.kritis[t]; if (p) n[p] = (n[p] || 0) + 1; });
+        var parts = Object.keys(n).sort(function (a, b) { return n[b] - n[a]; }).map(function (p) { return NAMA[p] + ' di ' + n[p] + ' wilayah'; });
+        e.textContent = 'ISPU memakai nilai tertinggi dari enam parameter. Pada jam ini parameter kritisnya ' +
+          (parts.length > 1 ? parts.slice(0, -1).join(', ') + ' dan ' + parts[parts.length - 1] : parts[0] || '–') + '.';
+      }
+
+      function render() {
+        var t = state.t;
+        tlabel.textContent = timeText(state.times[t]);
+        parNote(t);
+        polyLayer.eachLayer(function (l) {
+          var v = valueAt(l.data, t), c = v === null ? null : catOf(v);
+          l.setStyle({ fillColor: c ? c.warna : '#ccc', fillOpacity: 0.55, color: state.sel === l.kab ? '#142720' : '#fff', weight: state.sel === l.kab ? 3 : 1.2 });
+        });
+        labelLayer.clearLayers();
+        state.kab.forEach(function (k) {
+          var v = valueAt(k.data, t), c = v === null ? null : catOf(v);
+          L.marker([k.lat, k.lon], { interactive: false, icon: L.divIcon({ className: '', iconSize: null,
+            html: '<span class="lbl" style="background:' + (c ? c.warna : '#ccc') + ';color:' + (c ? c.teks : '#111') + '">' + labelOf(k.data, t) + '</span>' }) }).addTo(labelLayer);
+        });
+        var rank = state.kab.slice().sort(function (a, b) { return (valueAt(b.data, t) || 0) - (valueAt(a.data, t) || 0); });
+        el('rank').innerHTML = rank.map(function (k, i) {
+          var v = valueAt(k.data, t), c = v === null ? null : catOf(v);
+          return '<tr data-i="' + state.kab.indexOf(k) + '"' + (state.sel === k ? ' class="on"' : '') + '><td class="n">' + (i + 1) + '</td><td>' + k.nama + '</td><td class="v">' +
+            labelOf(k.data, t) + '<span class="kot" style="background:' + (c ? c.warna : '#ccc') + '"></span></td></tr>';
+        }).join('');
+        document.querySelectorAll('#rank tr').forEach(function (tr) {
+          tr.addEventListener('click', function () { select(state.kab[parseInt(tr.dataset.i, 10)]); });
+        });
+        if (state.sel) { papan(state.sel); pita(state.sel.data); }
+      }
+
+      function papan(s) {
+        var t = state.t, o = s.data, v = o.ispu[t], c = v === null ? null : catOf(v);
+        el('pLok').textContent = s.nama; el('pWaktu').textContent = s.sub + ', ' + timeText(state.times[t]);
+        if (v === null) { el('pAngka').textContent = '–'; el('pKat').textContent = 'Data belum lengkap'; el('pKat').style.background = '#2c3833'; el('pPar').innerHTML = ''; el('pAnj').innerHTML = ''; el('pSkala').innerHTML = ''; return; }
+        var pv = valueAt(o, t), pc = pv === null ? c : catOf(pv);
+        el('pAngka').textContent = pv === null ? '–' : pv; el('pAngka').style.color = warnaAngka(pc);
+        el('pKat').textContent = pc.nama; el('pKat').style.background = pc.warna; el('pKat').style.color = pc.teks;
+        el('pKrit').textContent = state.par === 'ispu' ? 'Parameter kritis ' + NAMA[o.kritis[t]]
+          : 'ISPU ' + NAMA[state.par] + ' (rata-rata 24 jam ' + fmtConc(o.avg[state.par][t]) + ' µg/m³). ISPU gabungan ' + v + ', ' + c.nama + '.';
+        // Skala lima kategori dengan lebar sama, penanda ditempatkan menurut nilai di dalam kategorinya
+        var batas = [0, 50, 100, 200, 300, 500], x = pv === null ? 0 : Math.min(pv, 500), seg = 0;
+        while (seg < 4 && x > batas[seg + 1]) seg++;
+        var pos = (seg + (x - batas[seg]) / (batas[seg + 1] - batas[seg])) / 5 * 100;
+        el('pSkala').innerHTML = '<div class="seg">' + CAT.map(function (k) { return '<i style="width:20%;background:' + k.warna + '"></i>'; }).join('') + '</div>' +
+          '<div class="tanda" style="left:' + pos + '%"></div><div class="lab"><span>0</span><span>50</span><span>100</span><span>200</span><span>300</span><span>500</span></div>';
+        el('pPar').innerHTML = '<tr><td style="color:#8fa199">Parameter</td><td style="color:#8fa199">µg/m³</td><td style="color:#8fa199">ISPU</td></tr>' + VARS.map(function (p) {
+          var a = o.avg[p][t], xx = o.sub[p][t], cc = xx === null ? null : catOf(xx);
+          return '<tr' + (p === o.kritis[t] ? ' class="kr"' : '') + '><td><span class="kot" style="background:' + (cc ? cc.warna : '#555') + '"></span>' + NAMA[p] + '</td><td>' +
+            (a === null ? '–' : a.toLocaleString('id-ID', { maximumFractionDigits: a < 100 ? 1 : 0 })) + '</td><td>' + (xx === null ? '–' : xx) + '</td></tr>';
+        }).join('');
+        el('pAnj').innerHTML = '<b>Kelompok sensitif</b>' + c.sens + '<b>Setiap orang</b>' + c.semua;
+      }
+
+      // Pita waktu: satu kotak per jam dari sekarang sampai akhir prakiraan, berwarna kategori di lokasi terpilih
+      function pita(o) {
+        var vals = state.par === 'ispu' ? o.ispu : o.sub[state.par], h = '', a = state.start, b = state.times.length - 1, kol = 1;
+        for (var i = a; i <= b; i++) {
+          var s = state.times[i], d = new Date(s + ':00'), v = vals[i], c = v === null ? null : catOf(v), jam = d.getHours();
+          if (i === a || jam === 0) h += '<div class="hari" style="grid-row:1;grid-column:' + kol + ' / span ' + Math.min(24 - (i === a ? jam : 0), b - i + 1) + '">' + HARI[d.getDay()] + ' ' + d.getDate() + ' ' + BLN[d.getMonth()] + '</div>';
+          h += '<div class="sel' + (i === state.t ? ' pilih' : '') + (jam === 0 && i !== a ? ' jam0' : '') + '" style="grid-row:2;grid-column:' + kol + ';background:' + (c ? c.warna : '#ccc') + '" data-i="' + i + '" title="' +
+            HARI[d.getDay()] + ' ' + String(jam).padStart(2, '0') + '.00, ' + (v === null ? '–' : (state.par === 'ispu' ? 'ISPU ' : 'ISPU ' + NAMA[state.par] + ' ') + v + ' (' + c.nama + ')') + '"></div>';
+          kol++;
+        }
+        var p = el('pita'); p.style.gridTemplateColumns = 'repeat(' + (kol - 1) + ', minmax(6px, 1fr))'; p.innerHTML = h;
+        p.querySelectorAll('.sel').forEach(function (n) { n.addEventListener('click', function () { state.t = +n.dataset.i; render(); }); });
+      }
+
+      function select(k) {
+        state.sel = k; pointLayer.clearLayers();
+        if (k.marker) k.marker.addTo(pointLayer);
+        render();
+        if (window.innerWidth <= 900) window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Titik bebas: klik di luar wilayah atau tombol lokasi saya
+      function queryPoint(lat, lon, label) {
+        setStatus('Mengambil data untuk titik yang dipilih…');
+        fetchPoints([[lat.toFixed(3), lon.toFixed(3)]]).then(function (r) {
+          setStatus('');
+          var m = L.circleMarker([lat, lon], { radius: 7, color: '#fff', weight: 2, fillColor: '#142720', fillOpacity: 1 });
+          select({ nama: label, sub: (Math.abs(lat).toFixed(3) + (lat < 0 ? '° LS, ' : '° LU, ') + lon.toFixed(3) + '° BT').replace(/\./g, ','), data: r[0], marker: m });
+        }).catch(function () { setStatus('Gagal mengambil data untuk titik ini. Coba lagi beberapa saat lagi.'); });
+      }
+      map.on('click', function (e) { queryPoint(e.latlng.lat, e.latlng.lng, 'Titik pilihan'); });
+      el('locBtn').addEventListener('click', function () {
+        if (!navigator.geolocation) { setStatus('Browser ini tidak mendukung fitur lokasi.'); return; }
+        setStatus('Mencari lokasimu…');
+        navigator.geolocation.getCurrentPosition(function (p) {
+          map.setView([p.coords.latitude, p.coords.longitude], 11);
+          queryPoint(p.coords.latitude, p.coords.longitude, 'Lokasi saya');
+        }, function () { setStatus('Izin lokasi ditolak atau lokasi tidak ditemukan.'); }, { timeout: 10000 });
+      });
+      function setStatus(s) { var e = el('status'); e.textContent = s; e.style.display = s ? 'block' : 'none'; }
+
+      // Muat batas wilayah, lalu ambil data udara untuk 13 kabupaten/kota sekaligus
+      fetch('assets/data/udara-jabodetabek.geojson').then(function (r) { return r.json(); }).then(function (gj) {
+        var feats = gj.features;
+        return fetchPoints(feats.map(function (f) { return [f.properties.lat, f.properties.lon]; })).then(function (res) {
+          feats.forEach(function (f, i) {
+            var k = { nama: f.properties.nama, sub: f.properties.provinsi, lat: f.properties.lat, lon: f.properties.lon, data: res[i] };
+            state.kab.push(k);
+            var poly = L.geoJSON(f, { style: { color: '#fff', weight: 1.2, fillOpacity: 0.55 } });
+            poly.eachLayer(function (l) {
+              l.data = k.data; l.kab = k;
+              l.on('click', function (e) { L.DomEvent.stopPropagation(e); select(k); });
+              l.bindTooltip(k.nama, { sticky: true });
+              l.addTo(polyLayer);
+            });
+          });
+          state.times = res[0].time;
+          var now = new Date();
+          var key = now.toLocaleString('sv-SE', { timeZone: 'Asia/Jakarta' }).slice(0, 13).replace(' ', 'T') + ':00';
+          state.start = Math.max(0, state.times.indexOf(key));
+          var last = state.times.length - 1;
+          while (last > state.start && res[0].ispu[last] === null) last--;
+          state.times = state.times.slice(0, last + 1);
+          state.t = state.start;
+          map.fitBounds(polyLayer.getLayers().length ? L.featureGroup(polyLayer.getLayers()).getBounds() : map.getBounds(), { padding: [10, 10] });
+          var worst = state.kab.slice().sort(function (a, b) { return (b.data.ispu[state.t] || 0) - (a.data.ispu[state.t] || 0); })[0];
+          select(worst);
+        });
+      }).catch(function () { setStatus('Data kualitas udara gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.'); tlabel.textContent = 'Data tidak tersedia'; el('pLok').textContent = 'Data tidak tersedia'; });
+    })();
+  </script>
+</body>
+</html>

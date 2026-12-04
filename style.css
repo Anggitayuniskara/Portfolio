@@ -1,0 +1,681 @@
+/* Porto v2: gaya desktop yang rapi dan profesional */
+:root { --ink: #1d1d1f; --muted: #5f6368; --sel: #b8dcf7; --blue: #1677e5; --folder: #6cbcf5; --folder2: #4aa9ee; --line: #e6e6ea; --soft: #f4f4f6; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 60px; }
+body { margin: 0; background: #fff; font-family: Poppins, Arial, sans-serif; color: var(--ink); }
+a { color: inherit; }
+img { max-width: 100%; }
+
+/* menu bar */
+.menubar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 24px; padding: 10px 28px; background: rgba(255,255,255,.82); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); font-size: 14px; }
+.mb-name { font-weight: 600; text-decoration: none; margin-right: auto; }
+.mb-links { display: flex; gap: 22px; }
+.mb-links a { text-decoration: none; color: var(--muted); }
+.mb-links a:hover { color: var(--ink); }
+.mb-toggle { display: none; background: none; border: 0; font-size: 20px; cursor: pointer; }
+
+/* tools: deretan ikon seperti dock macOS */
+.dock-wrap { background: #ececec; border-radius: 22px; padding: 26px 20px 34px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.dock-group { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.dock-cap { margin: 0; font-size: 12.5px; color: var(--muted); }
+.dock { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 12px; background: rgba(255,255,255,.6); border: 1px solid rgba(0,0,0,.06); border-radius: 18px; padding: 8px 12px 26px; }
+.app { width: 50px; height: 50px; border-radius: 12px; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0,0,0,.12); position: relative; transition: transform .15s ease; }
+.app:hover { transform: translateY(-4px) scale(1.06); }
+.app img { width: 30px; height: 30px; }
+.app.txt { color: #fff; font-weight: 700; font-size: 15px; }
+.app.txt::after { font-weight: 400; }
+.app::after { content: attr(data-n); position: absolute; top: 55px; font-size: 10.5px; color: #555; white-space: nowrap; }
+
+.page { max-width: 1240px; margin: 0 auto; }
+section { padding: 70px 56px; position: relative; }
+
+/* about */
+.about { display: grid; grid-template-columns: 360px 1fr; gap: 60px; align-items: start; padding-top: 70px; }
+.cut { text-align: center; }
+.cut .me { width: 300px; display: block; margin: 0 auto; filter: drop-shadow(0 10px 18px rgba(0,0,0,.12)); }
+.toolbar { display: inline-flex; gap: 10px; background: #f1f1f3; border-radius: 30px; padding: 9px 16px; margin-top: -10px; position: relative; }
+.toolbar img { width: 22px; height: 22px; }
+.hello { margin: 0 0 8px; color: var(--muted); font-size: 15px; }
+.sel { display: inline-block; position: relative; background: var(--sel); padding: 0 14px 6px; font-size: 64px; font-weight: 500; letter-spacing: -.03em; line-height: 1.05; margin: 0; }
+.sel::before, .sel::after { content: ""; position: absolute; width: 3px; background: var(--blue); top: 0; bottom: 0; }
+.sel::before { left: -2px; } .sel::after { right: -2px; }
+.sel i { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--blue); }
+.sel i.a { left: -6px; top: -8px; } .sel i.b { right: -6px; bottom: -8px; }
+.role { margin: 16px 0 0; font-weight: 600; font-size: 17px; }
+.lead { font-size: 15px; line-height: 1.75; max-width: 640px; margin: 12px 0 24px; text-align: justify; }
+.sub { font-weight: 600; font-size: 14px; margin: 18px 0 10px; }
+.edu { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+.edu b { font-size: 14px; } .edu small { display: block; font-style: italic; color: var(--muted); font-size: 12.5px; }
+.folder { display: inline-block; width: 46px; height: 34px; background: var(--folder); border-radius: 4px; position: relative; flex-shrink: 0; }
+.folder::before { content: ""; position: absolute; left: 0; top: -6px; width: 18px; height: 8px; background: var(--folder2); border-radius: 3px 3px 0 0; }
+.folder.big { display: block; width: 74px; height: 54px; border-radius: 6px; margin: 0 auto 12px; }
+.folder.big::before { width: 28px; height: 11px; top: -9px; }
+.bubbles { position: relative; height: 78px; max-width: 520px; }
+.bub { position: absolute; background: var(--blue); color: #fff; font-size: 13px; padding: 5px 16px; border-radius: 16px; }
+.bub.r { right: 0; top: 0; border-bottom-right-radius: 4px; } .bub.l { left: 0; top: 38px; border-bottom-left-radius: 4px; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 0 0 30px; }
+.btn { display: inline-block; padding: 10px 20px; border-radius: 10px; background: var(--ink); color: #fff; text-decoration: none; font-size: 14px; font-weight: 500; }
+.btn.line { background: #fff; color: var(--ink); border: 1px solid #d0d0d6; }
+
+/* desktop quick links */
+.desk { height: 520px; }
+.desk .me2 { position: absolute; left: 50%; top: 20px; transform: translateX(-50%) rotate(-3deg); width: 250px; filter: drop-shadow(0 12px 20px rgba(0,0,0,.15)); }
+.ico { position: absolute; text-align: center; font-size: 14px; color: #333; text-decoration: none; padding: 6px 10px; border-radius: 8px; }
+.ico:hover { background: rgba(22,119,229,.1); }
+.sticker { position: absolute; width: 130px; border-radius: 12px; box-shadow: 0 6px 14px rgba(0,0,0,.15); }
+.sticker.s2 { width: 110px; }
+.ctx { position: absolute; left: 54%; top: 300px; background: #fff; border: 1px solid #e3e3e6; border-radius: 8px; box-shadow: 0 6px 16px rgba(0,0,0,.12); font-size: 12.5px; padding: 6px 0; width: 160px; }
+.ctx div { padding: 4px 14px; } .ctx div.hl { background: #eef3fb; }
+
+/* headings */
+.big { font-size: 72px; font-weight: 500; letter-spacing: -.045em; margin: 0 0 30px; line-height: 1; }
+.center { text-align: center; }
+.h3 { font-size: 22px; font-weight: 500; letter-spacing: -.02em; margin: 46px 0 16px; }
+.count { font: 500 12px 'JetBrains Mono', monospace; color: var(--muted); margin-left: 8px; }
+
+/* finder windows */
+.win-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.win { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+.win-narrow { max-width: 620px; margin-top: 24px; }
+.win-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--soft); border-bottom: 1px solid var(--line); }
+.tl { display: flex; gap: 6px; } .tl i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+.tl i:nth-child(2) { background: #febc2e; } .tl i:nth-child(3) { background: #28c840; }
+.win-title { font-size: 13px; font-weight: 500; color: var(--muted); margin: 0 auto; transform: translateX(-24px); }
+.win-body { padding: 6px 0; }
+.fr-row { display: grid; grid-template-columns: 1fr 130px 70px; align-items: center; gap: 10px; padding: 8px 16px; font-size: 13px; }
+.fr-row:nth-child(odd):not(.fr-head) { background: #fafafb; }
+.fr-head { font-size: 11.5px; color: var(--muted); border-bottom: 1px solid var(--line); padding-top: 4px; }
+.fr-name { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.fr-name img { width: 30px; height: 30px; object-fit: contain; flex-shrink: 0; }
+.fr-name b { display: block; font-weight: 600; } .fr-name small { color: var(--muted); }
+.mini-folder { width: 30px; height: 22px; background: var(--folder); border-radius: 3px; flex-shrink: 0; position: relative; }
+.mini-folder::before { content: ""; position: absolute; left: 0; top: -4px; width: 12px; height: 5px; background: var(--folder2); border-radius: 2px 2px 0 0; }
+.fr-date { color: var(--muted); font-size: 12px; }
+.fr-open { font-size: 12px; color: var(--blue); text-decoration: none; }
+.fr-open.off { color: #c4c4c8; }
+
+/* publications as files */
+.files { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+.file { display: flex; gap: 14px; align-items: flex-start; text-decoration: none; padding: 14px; border-radius: 12px; }
+.file:hover { background: var(--soft); }
+.pdf { flex-shrink: 0; width: 44px; height: 56px; border-radius: 4px; background: #fff; border: 1px solid #d8d8de; position: relative; font: 700 10px Poppins; color: #e5483f; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; }
+.file b { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.4; } .file small { color: var(--muted); font-size: 12px; }
+
+/* awards */
+.ach { list-style: none; margin: 0; padding: 6px 16px; }
+.ach li { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.ach li:last-child { border-bottom: 0; }
+.chk { color: var(--blue); font-weight: 700; } .yr { color: var(--muted); font-size: 12px; }
+.gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px; }
+.gal img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 6px; display: block; }
+
+/* projects */
+.toc { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; }
+.tc { width: 170px; background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; text-align: center; }
+.tc .n { display: block; font: 500 12px 'JetBrains Mono', monospace; color: var(--muted); text-align: left; margin-left: 6px; }
+.tc .tile { display: flex; background: #eee; border-radius: 18px; height: 140px; margin: 6px 0 10px; align-items: center; justify-content: center; overflow: hidden; transition: background .15s; }
+.tc .tile img { width: 128px; height: 100px; object-fit: cover; border-radius: 10px; transform: rotate(-4deg); box-shadow: 0 8px 14px rgba(0,0,0,.18); transition: transform .2s; }
+.tc:hover .tile img { transform: rotate(0deg) scale(1.04); }
+.tc.on .tile { background: #dbe9fb; }
+.tc .lab { display: inline-block; font-size: 13px; padding: 2px 10px; border-radius: 6px; color: var(--ink); }
+.filter-note { text-align: center; font-size: 14px; color: var(--muted); margin: 18px 0 0; }
+.filter-note button { font: inherit; background: none; border: 0; color: var(--blue); cursor: pointer; text-decoration: underline; }
+.hl-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.pc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 22px 18px; }
+.pc { display: flex; flex-direction: column; gap: 4px; text-decoration: none; }
+.pc-thumb { display: block; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--soft); }
+.pc-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s; }
+.pc:hover .pc-thumb img { transform: scale(1.04); }
+.pc-tag { font: 500 11px 'JetBrains Mono', monospace; color: var(--blue); margin-top: 6px; }
+.pc-title { font-size: 14px; font-weight: 600; line-height: 1.35; }
+.pc-desc { font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.pc.hide { display: none; }
+
+/* contact */
+.chat { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.msg { max-width: 80%; padding: 10px 16px; border-radius: 18px; font-size: 14.5px; line-height: 1.5; }
+.msg.them { background: #e9e9eb; align-self: flex-start; border-bottom-left-radius: 4px; }
+.msg.me { background: var(--blue); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.msg.links a { color: #fff; }
+.foot { text-align: center; font-size: 12.5px; color: var(--muted); padding: 30px 0 40px; border-top: 1px solid var(--line); }
+
+/* responsive */
+@media (max-width: 1000px) {
+  .hl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .win-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  section { padding: 50px 18px; }
+  .about { grid-template-columns: 1fr; gap: 30px; }
+  .sel { font-size: 44px; }
+  .big { font-size: 46px; }
+  .lead { text-align: left; }
+  .dock-wrap { padding: 20px 10px 26px; }
+  .dock { gap: 18px 10px; }
+  .app { width: 42px; height: 42px; } .app img { width: 24px; height: 24px; } .app::after { top: 46px; font-size: 9.5px; }
+  .desk { height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding-top: 10px; }
+  .desk .me2, .desk .sticker, .desk .ctx { display: none; }
+  .ico { position: static; }
+  .fr-row { grid-template-columns: 1fr 90px 50px; padding: 8px 10px; }
+  .tc { width: 140px; } .tc .tile { height: 112px; } .tc .tile img { width: 104px; height: 80px; }
+  .mb-links { display: none; position: absolute; top: 100%; right: 12px; flex-direction: column; gap: 4px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; box-shadow: 0 8px 20px rgba(0,0,0,.1); }
+  .mb-links.open { display: flex; }
+  .mb-toggle { display: block; }
+}
+
+/* Satu section = satu layar: tinggi layar dikurangi menu bar, isi di tengah, tanpa perlu scroll di dalam section */
+:root { --mb: 46px; }
+html { scroll-snap-type: y proximity; scroll-padding-top: var(--mb); }
+.screen { min-height: calc(100vh - var(--mb)); padding-top: 36px; padding-bottom: 36px; display: flex; flex-direction: column; justify-content: center; scroll-snap-align: start; }
+.big { font-size: clamp(44px, 6.2vh, 64px); margin-bottom: 22px; }
+.about.screen { display: grid; align-content: center; padding-top: 24px; }
+.cut .me { width: auto; max-height: calc(100vh - 160px); max-width: 300px; }
+.sel { font-size: clamp(44px, 7vh, 64px); }
+.lead { margin: 10px 0 18px; }
+.cta { margin-bottom: 18px; }
+.sub { margin: 12px 0 8px; }
+.edu { margin-bottom: 8px; }
+.desk.screen { display: block; height: calc(100vh - var(--mb)); min-height: 520px; }
+.exp-grid { align-items: stretch; }
+.win-col { display: flex; flex-direction: column; gap: 20px; }
+.win-scroll { display: flex; flex-direction: column; max-height: calc(100vh - var(--mb) - 170px); }
+.win-scroll .win-body { overflow-y: auto; }
+.fr-row { padding-top: 6px; padding-bottom: 6px; }
+.gal img { aspect-ratio: 4 / 3; }
+.toc { gap: 18px; }
+.toc-hint { text-align: center; color: var(--muted); font-size: 14px; margin: 24px 0 0; }
+.toc-hint a { color: var(--blue); }
+.hl-grid .pc-desc { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.win-projects { display: flex; flex-direction: column; height: calc(100vh - var(--mb) - 72px); }
+.win-projects .win-bar { position: relative; }
+.win-projects .count { position: absolute; right: 16px; margin: 0; }
+.win-projects .filter-note { margin: 10px 0 0; }
+.pc-scroll { overflow-y: auto; flex: 1; padding: 18px; }
+.contact.screen .chat { margin-top: 10px; }
+@media (max-width: 760px) {
+  html { scroll-snap-type: none; }
+  .screen { min-height: 0; }
+  .desk.screen { height: auto; }
+  .win-scroll { max-height: 70vh; }
+  .win-projects { height: 80vh; }
+  .cut .me { max-height: 340px; }
+}
+/* Rapatkan supaya about dan experience muat di layar laptop 768 px */
+.screen { padding-top: 22px; padding-bottom: 22px; }
+.about.screen { padding-top: 12px; }
+.cut .me { max-height: calc(100vh - 200px); }
+.lead { line-height: 1.65; }
+.bubbles { height: 62px; }
+.bub.l { top: 30px; }
+.sub { margin: 10px 0 6px; }
+.edu { margin-bottom: 6px; }
+.folder { width: 40px; height: 30px; }
+#experience .big { margin-bottom: 14px; }
+.win-col { gap: 14px; }
+.win-bar { padding: 7px 14px; }
+.fr-row { padding: 4px 14px; }
+.fr-head { padding-top: 2px; }
+.fr-name img, .mini-folder { width: 24px; height: 24px; }
+.mini-folder { height: 18px; }
+.win-scroll { max-height: calc(100vh - var(--mb) - 130px); }
+
+/* Section about: pendidikan dan bahasa di kiri, tools di kanan */
+.ab-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 48px; align-items: center; }
+.ab-left .sub:first-child { margin-top: 0; }
+.ab-left .sub { font-size: 15px; margin: 18px 0 10px; }
+.ab-left .edu { margin-bottom: 12px; }
+.ab-left .folder { width: 46px; height: 34px; }
+.ab-left .bubbles { height: 78px; max-width: 420px; }
+.ab-left .bub.l { top: 40px; }
+.about2 .dock-wrap { padding: 22px 16px 28px; gap: 18px; }
+@media (max-width: 1000px) { .ab-grid { grid-template-columns: 1fr; gap: 28px; } }
+.ab-right .sub { font-size: 15px; margin: 0 0 10px; }
+
+/* Layar pertama dibuat besar supaya tidak terasa kosong */
+#intro { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 40px; max-width: 1240px; }
+#intro .cut { min-width: 0; display: flex; justify-content: center; }
+#intro .cut .me { max-width: 100%; width: auto; height: auto; max-height: calc(100vh - var(--mb) - 40px); object-fit: contain; }
+#intro .hello { font-size: clamp(18px, 2.6vh, 24px); margin-bottom: 14px; }
+#intro .sel { font-size: clamp(64px, 12vh, 120px); padding: 0 18px 8px; }
+#intro .sel i { width: 16px; height: 16px; } #intro .sel i.a { left: -8px; top: -10px; } #intro .sel i.b { right: -8px; bottom: -10px; }
+#intro .role { font-size: clamp(20px, 3vh, 28px); margin-top: 24px; }
+#intro .lead { font-size: clamp(16px, 2.2vh, 19px); line-height: 1.7; max-width: 620px; margin: 14px 0 28px; }
+#intro .btn { font-size: 16px; padding: 13px 26px; }
+#intro.screen { padding-top: 0; padding-bottom: 0; align-items: center; }
+@media (max-width: 760px) {
+  #intro .cut .me { height: auto; max-height: 360px; min-height: 0; }
+  #intro .sel { font-size: 52px; }
+}
+
+/* Layar pertama: foto, perkenalan, dan folder seperti ikon desktop di kanan */
+#intro { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) 130px; gap: 36px; max-width: 1320px; margin: 0 auto; }
+#intro .cut .me { max-height: calc(100vh - var(--mb) - 120px); }
+.desk-icons { display: flex; flex-direction: column; gap: 26px; align-items: center; }
+.desk-icons .ico { position: static; }
+@media (max-width: 1000px) {
+  #intro { grid-template-columns: 1fr; }
+  .desk-icons { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+}
+
+/* Menu klik kanan di dekat foto, seperti di referensi */
+#intro .cut { position: relative; }
+#intro .ctx { left: auto; right: -6%; top: auto; bottom: 14%; z-index: 2; text-align: left; }
+#intro .ctx::after { content: ""; position: absolute; left: 112px; top: 64px; width: 14px; height: 20px; background: #1d1d1f; clip-path: polygon(0 0, 0 100%, 28% 76%, 50% 100%, 64% 94%, 44% 70%, 80% 70%); }
+@media (max-width: 760px) { #intro .ctx { display: none; } }
+.desk-icons { gap: 34px; }
+/* Pendidikan pindah ke about (jendela Finder yang bisa di-scroll), experience tinggal kerja dan sertifikasi */
+.ab-grid { align-items: start; }
+.win-edu { max-height: calc(100vh - var(--mb) - 200px); min-height: 240px; }
+.win-edu .fr-row { grid-template-columns: 1fr 112px 60px; }
+.ab-left .bubbles { margin-top: 4px; }
+.exp-grid { grid-template-columns: 1.25fr 1fr; align-items: start; }
+.ab-right .bubbles { max-width: none; height: 70px; } .ab-right .bub.l { top: 36px; }
+/* Rapatkan section about supaya muat di laptop 768 px */
+.about2 .big { margin-bottom: 12px; }
+.about2 .dock-wrap { padding: 14px 14px 20px; gap: 12px; }
+.about2 .dock { padding: 6px 10px 22px; gap: 12px 10px; }
+.about2 .app { width: 44px; height: 44px; } .about2 .app img { width: 26px; height: 26px; } .about2 .app::after { top: 47px; }
+.about2 .dock-cap { font-size: 12px; }
+.ab-right .bubbles { height: 34px; } .ab-right .bub.l { top: 0; } .ab-right .bub.r { top: 0; }
+.ab-right .sub[style] { margin-top: 16px !important; }
+.win-edu { max-height: calc(100vh - var(--mb) - 170px); }
+
+/* Tools lengkap (33 tool): ikon sedikit lebih kecil supaya tetap muat satu layar */
+.about2 .dock { gap: 10px 8px; padding: 6px 8px 20px; max-width: 100%; }
+.about2 .app { width: 38px; height: 38px; border-radius: 10px; } .about2 .app img { width: 22px; height: 22px; }
+.about2 .app.txt { font-size: 13px; }
+.about2 .app::after { top: 40px; font-size: 9.5px; }
+.about2 .dock-wrap { gap: 8px; padding: 12px 10px 16px; }
+.about2 .dock-cap { font-size: 11.5px; }
+.about2 .dock-group { gap: 5px; }
+/* Nama tool tidak saling bertumpuk: label boleh dua baris dan diberi ruang */
+.about2 .dock { gap: 26px 16px; padding: 6px 10px 26px; }
+.about2 .app::after { left: 50%; transform: translateX(-50%); width: 58px; white-space: normal; text-align: center; line-height: 1.15; font-size: 9px; }
+.about2 .dock-wrap { gap: 6px; }
+.about2 .dock { gap: 26px 12px; padding: 6px 8px 26px; }
+.about2 .app::after { width: 50px; font-size: 8.5px; }
+.about2 .dock-wrap { gap: 3px; padding: 10px 8px 12px; }
+.ab-right .sub[style] { margin-top: 10px !important; }
+.about2 .big { margin-bottom: 8px; }
+.about2 .dock { gap: 26px 9px; }
+.about2 .app { width: 36px; height: 36px; } .about2 .app img { width: 21px; height: 21px; }
+.about2 .app::after { top: 38px; width: 46px; }
+
+/* Publications & awards satu layar */
+.pa-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 22px; align-items: start; }
+.pa-right { display: flex; flex-direction: column; gap: 18px; }
+.files-list { display: flex; flex-direction: column; gap: 4px; padding: 8px; }
+.files-list .file { padding: 10px 12px; border-radius: 8px; }
+.pa .ach li { padding: 6px 0; font-size: 13px; }
+.pa .gal { grid-template-columns: repeat(6, 1fr); }
+.pa .gal img { aspect-ratio: 1 / 1; }
+
+/* Contact sebagai jendela Messages */
+.msgs { max-width: 900px; width: 100%; margin: 0 auto; }
+.msgs-body { display: grid; grid-template-columns: 250px 1fr; height: min(460px, calc(100vh - var(--mb) - 200px)); }
+.msgs-side { border-right: 1px solid var(--line); background: #fafafb; padding: 10px 8px; display: flex; flex-direction: column; gap: 4px; }
+.ch { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; text-decoration: none; }
+.ch:hover, .ch.on { background: #e6effc; }
+.ch b { display: block; font-size: 13.5px; font-weight: 600; } .ch small { color: var(--muted); font-size: 11.5px; }
+.av { width: 36px; height: 36px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.msgs-chat { display: flex; flex-direction: column; padding: 14px 20px 16px; min-width: 0; }
+.msgs-to { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.msgs-chat .chat { max-width: none; flex: 1; justify-content: flex-start; }
+.msgs-input { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid #d0d0d6; border-radius: 20px; padding: 8px 8px 8px 16px; font-size: 13.5px; color: var(--muted); text-decoration: none; }
+.msgs-input:hover { border-color: var(--blue); color: var(--ink); }
+.send { width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+@media (max-width: 1000px) { .pa-grid { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .msgs-body { grid-template-columns: 1fr; height: auto; }
+  .msgs-side { border-right: 0; border-bottom: 1px solid var(--line); }
+  .pa .gal { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Timeline kerja ala kalender di atas jendela experience */
+.win-tl { margin-bottom: 18px; }
+.tml { padding: 10px 18px 14px; }
+.tml-axis, .tml-row { display: grid; grid-template-columns: 210px 1fr; align-items: center; gap: 12px; }
+.tml-years { position: relative; height: 22px; border-bottom: 1px solid var(--line); }
+.tml-years span { position: absolute; transform: translateX(-50%); font: 500 11px 'JetBrains Mono', monospace; color: var(--muted); }
+.tml-years span:first-child { transform: none; } .tml-years span:last-child { transform: translateX(-100%); }
+.tml-row { height: 30px; }
+.tml-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tml-track { position: relative; height: 22px; background: repeating-linear-gradient(to right, transparent 0 calc(25% - 1px), #eef0f3 calc(25% - 1px) 25%); border-radius: 6px; }
+.tml-bar { position: absolute; top: 2px; height: 18px; border-radius: 6px; color: #fff; font-size: 10.5px; line-height: 18px; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#experience .fr-row { padding-top: 3px; padding-bottom: 3px; }
+@media (max-width: 760px) { .tml-axis, .tml-row { grid-template-columns: 110px 1fr; } }
+.tml { padding: 6px 18px 10px; }
+.tml-row { height: 25px; }
+.tml-track { background: none; border-radius: 0; height: 100%; }
+.tml-track i { position: absolute; top: 0; bottom: 0; width: 1px; background: #eef0f3; }
+.tml-bar { top: 6px; height: 13px; }
+.tml-lab { position: absolute; top: 4px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.tml-lab.end { text-align: right; }
+.win-tl { margin-bottom: 14px; }
+#experience .big { margin-bottom: 10px; }
+.tml-row { height: 23px; } .tml-bar { top: 5px; } .tml-lab { top: 3px; }
+
+/* ===== Ornamen penyambung antar section ===== */
+.page { position: relative; }
+.page > section, .page > .seam { position: relative; z-index: 1; }
+.ornaments { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+#route { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+#route path { fill: none; stroke: #1677e5; stroke-opacity: .35; stroke-width: 2.5; stroke-dasharray: 2 10; stroke-linecap: round; }
+#route circle.pin { fill: #fff; stroke: #1677e5; stroke-width: 3; }
+#route circle.dot { fill: #1677e5; }
+
+/* tulisan outline besar, sebagian melewati batas atas section */
+.echo { position: absolute; right: 24px; top: -70px; display: flex; flex-direction: column; line-height: .82; pointer-events: none; z-index: -1; text-align: right; }
+.echo span { font-size: clamp(70px, 12vh, 130px); font-weight: 600; letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 1.5px #b8dcf7; }
+.echo span:nth-child(2) { -webkit-text-stroke-color: #d3e8fa; } .echo span:nth-child(3) { -webkit-text-stroke-color: #e8f2fc; }
+#writing .echo, #highlights .echo { right: auto; left: 24px; text-align: left; }
+
+/* stiker peta di perbatasan section */
+.seam { height: 0; }
+.stk { position: absolute; width: 150px; height: 104px; object-fit: cover; border-radius: 12px; border: 5px solid #fff; box-shadow: 0 10px 24px rgba(0,0,0,.18); top: -52px; }
+.stk-a { left: 4%; transform: rotate(-8deg); } .stk-b { right: 5%; transform: rotate(6deg); }
+.stk-c { left: 5%; transform: rotate(7deg); } .stk-d { right: 6%; transform: rotate(-6deg); }
+.pinnote { position: absolute; top: -16px; background: #fff; border: 1px solid #d7e6fb; color: #1677e5; font: 500 12px 'JetBrains Mono', monospace; padding: 5px 12px; border-radius: 999px; box-shadow: 0 4px 10px rgba(22,119,229,.12); white-space: nowrap; }
+
+/* certifications di about, work full width di experience */
+.win-cert .fr-row { padding-top: 3px; padding-bottom: 3px; }
+.win-edu { max-height: calc(100vh - var(--mb) - 330px); min-height: 180px; }
+.win-work { max-width: none; }
+@media (max-width: 760px) { .echo, .stk, .pinnote, .ornaments { display: none; } }
+.win-edu { max-height: calc(100vh - var(--mb) - 400px); min-height: 150px; } .ab-left .sub { margin: 12px 0 6px; }
+.stk-a { left: 22%; top: -70px; } .stk-c { left: 8%; }
+.hl-grid .pc, .toc .tc { background: #fff; border-radius: 12px; }
+.echo { top: 18px; }
+/* Experience tanpa timeline: jendela kerja dibuat lebih lega supaya mengisi layar */
+#experience .win-work .fr-row { padding: 14px 22px; font-size: 15px; grid-template-columns: 1fr 190px 80px; }
+#experience .win-work .fr-name img { width: 44px; height: 44px; }
+#experience .win-work .fr-name b { font-size: 16px; }
+#experience .win-work .fr-name small { font-size: 13.5px; }
+#experience .win-work .fr-date, #experience .win-work .fr-open { font-size: 14px; }
+#experience .win-work .fr-head { padding-top: 8px; padding-bottom: 8px; font-size: 12.5px; }
+
+/* Latar garis kontur di layar pertama, seperti hero porto utama */
+#intro { position: relative; isolation: isolate; }
+#intro::before { content: ""; position: absolute; top: calc(-1 * var(--mb)); bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); background: url("assets/logos/kontur.jpg") center / cover no-repeat; opacity: .22; z-index: -1; pointer-events: none; }
+
+/* Kontur menyambung di seluruh halaman: satu lembar ubin tanpa sambungan, lebih tebal di layar pertama */
+body { background: #fff url("assets/logos/kontur-soft.jpg") center top / 1800px auto repeat; }
+#intro::before { opacity: 1; top: calc(-1 * var(--mb)); background: url("assets/logos/kontur-hero.jpg") center top / 1800px auto repeat;
+  -webkit-mask-image: linear-gradient(to bottom, #000 75%, transparent); mask-image: linear-gradient(to bottom, #000 75%, transparent); }
+#route { display: none; }
+.menubar { background: rgba(255,255,255,.9); }
+/* Lapisan kontur tebal di layar pertama dipasang di body supaya garisnya pas menimpa kontur tipis */
+#intro::before { display: none; }
+body { position: relative; }
+body::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 100vh; background: url("assets/logos/kontur-hero.jpg") center top / 1800px auto repeat; z-index: 0; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent); mask-image: linear-gradient(to bottom, #000 70%, transparent); }
+.menubar, .page, .foot { position: relative; z-index: 1; }
+.menubar { position: sticky; z-index: 50; }
+/* Languages sebagai jendela chat kecil supaya jelas terlihat */
+.win-lang .win-bar { padding: 5px 12px; } .win-lang .win-title { font-size: 12px; }
+.lang-chat { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 12px; }
+.lang-chat .msg { font-size: 13.5px; padding: 6px 14px; max-width: none; }
+.win-lang { margin-top: 14px; }
+.lang-chat { flex-direction: row; justify-content: space-between; align-items: center; padding: 8px 12px; }
+.lang-chat .msg { align-self: auto; }
+.about2 .dock { padding-bottom: 22px; } .about2 .dock-group { gap: 3px; } .win-lang { margin-top: 10px; } .lang-chat { padding: 6px 12px; }
+/* Tools ikut berupa jendela putih seperti Education dan Languages */
+.win-tools .win-bar { padding: 5px 12px; } .win-tools .win-title { font-size: 12px; }
+.win-tools .win-body { padding: 0; }
+.about2 .win-tools .dock-wrap { background: #fff; border-radius: 0; padding: 6px 8px 8px; gap: 2px; }
+.about2 .win-tools .dock { background: #f6f7f9; border-color: #eceef1; }
+/* Languages seperti percakapan: pesan masuk di kiri atas, balasan di kanan bawah */
+.lang-chat { flex-direction: column; align-items: stretch; gap: 4px; padding: 6px 12px 8px; }
+.lang-chat .msg.them { align-self: flex-start; }
+.lang-chat .msg.me { align-self: flex-end; }
+.lang-chat .msg { padding: 4px 13px; font-size: 13px; }
+.about2 .dock { gap: 24px 9px; padding-bottom: 20px; }
+.about2 .win-tools .dock-wrap { padding: 4px 8px 6px; }
+.win-tools .win-bar, .win-lang .win-bar { padding: 4px 12px; }
+.about2.screen { padding-top: 14px; padding-bottom: 14px; }
+/* Tulisan outline besar dibuat lebih tebal dan lebih jelas di atas kontur */
+.echo span { -webkit-text-stroke: 2.5px #7fb6ec; font-weight: 700; }
+.echo span:nth-child(2) { -webkit-text-stroke-color: #a6cdf3; }
+.echo span:nth-child(3) { -webkit-text-stroke-color: #c9e0f8; }
+/* Ruang untuk efek membesar seperti dock: jendela Photos dan Tools tidak memotong item yang membesar */
+.pa-right .win, .win-tools { overflow: visible; }
+.pa-right .win .win-bar, .win-tools .win-bar { border-radius: 12px 12px 0 0; }
+.gal img { will-change: transform; }
+
+/* Photos: hanya foto yang ditunjuk yang membesar, tetangganya diam */
+@media (hover: hover) {
+  .gal img { position: relative; transform-origin: center bottom; transition: transform .16s ease-out; }
+  .gal img:hover { transform: scale(1.35); z-index: 3; }
+}
+
+/* Tulisan outline papers dan highlights pindah ke kanan supaya tidak menimpa judul */
+#writing .echo, #highlights .echo { left: auto; right: 24px; text-align: right; }
+
+/* Ikon folder dengan satu bentuk utuh (tab miring halus menyatu ke badan), bukan dua kotak tertumpuk */
+.folder, .folder.big { background: none !important; border-radius: 0 !important; }
+.folder::before, .folder.big::before {
+  left: 0; right: 0; bottom: 0; width: auto; height: auto; top: -6px; border-radius: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 84' preserveAspectRatio='none'%3E%3Cpath d='M7 0H33C37 0 39.5 1.6 41.5 4.5L44.5 9H93C97 9 100 12 100 16V77C100 81 97 84 93 84H7C3 84 0 81 0 77V7C0 3 3 0 7 0Z' fill='%234aa9ee'/%3E%3Crect y='17' width='100' height='67' rx='7' fill='%236cbcf5'/%3E%3Crect x='3' y='17' width='94' height='1.6' rx='.8' fill='%23ffffff' fill-opacity='.35'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.folder.big::before { top: -9px; }
+
+/* Tombol kembali ke atas */
+.to-top { position: fixed; right: 22px; bottom: 22px; z-index: 1500; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,255,255,.92); backdrop-filter: blur(10px); color: var(--ink); display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.1); opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .2s, transform .2s, background .15s; }
+.to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.to-top:hover { background: #fff; color: var(--blue); }
+@media (max-width: 760px) { .to-top { right: 14px; bottom: 14px; width: 38px; height: 38px; } }
+
+/* Path bar ala Finder di atas judul section (pengganti tulisan outline besar) */
+.pathbar { display: flex; width: max-content; max-width: 100%; align-self: flex-start; align-items: center; gap: 8px; margin: 0 0 10px; padding: 5px 12px 5px 9px; background: rgba(255,255,255,.85); border: 1px solid var(--line); border-radius: 8px; font: 500 12.5px Poppins, Arial, sans-serif; color: #6b7078; backdrop-filter: blur(6px); }
+.pathbar.center { align-self: center; margin-left: auto; margin-right: auto; }
+.pathbar i { width: 15px; height: 12px; border-radius: 2px; background: var(--folder); position: relative; display: inline-block; flex-shrink: 0; }
+.pathbar i::before { content: ""; position: absolute; left: 0; top: -3px; width: 7px; height: 4px; border-radius: 2px 2px 0 0; background: var(--folder2); }
+.pathbar b { font-weight: 500; color: var(--ink); }
+.pathbar em { font-style: normal; color: #b0b4ba; }
+
+/* Section setinggi isinya, jarak antar section rapat; layar pertama tetap satu layar penuh */
+.page > section.screen:not(#intro) { min-height: 0; padding-top: 44px; padding-bottom: 44px; }
+@media (max-width: 760px) { .page > section.screen:not(#intro) { padding-top: 40px; padding-bottom: 40px; } }
+
+/* Tiap section kembali setinggi satu layar supaya section berikutnya tidak langsung kelihatan,
+   tapi isinya mulai dari atas: ruang lega jatuh di bawah isi, bukan di atas judul */
+.page > section.screen:not(#intro) { min-height: calc(100vh - var(--mb)); justify-content: flex-start; align-content: start; padding-top: 48px; padding-bottom: 48px; }
+@media (max-width: 760px) { .page > section.screen:not(#intro) { min-height: 0; padding-top: 40px; padding-bottom: 40px; } }
+
+/* Path bar di kanan, sejajar judul, supaya tidak menambah tinggi section; jarak atas-bawah kembali seperti semula */
+.page > section.screen:not(#intro) { padding-top: 22px; padding-bottom: 22px; }
+.page > section#about.about2.screen { padding-top: 14px; padding-bottom: 14px; }
+@media (min-width: 761px) {
+  .page > section > .pathbar { position: absolute; right: 56px; top: calc(22px + clamp(44px, 6.2vh, 64px) / 2 - 15px); margin: 0; }
+  .page > section#about > .pathbar { top: calc(14px + clamp(44px, 6.2vh, 64px) / 2 - 15px); }
+}
+
+/* Path bar kembali di atas judul (diminta), jarak atas dipadatkan supaya tetap muat satu layar */
+@media (min-width: 761px) {
+  .page > section > .pathbar { position: static; margin: 0 0 6px; padding-top: 4px; padding-bottom: 4px; }
+  .page > section > .pathbar.center { margin-left: auto; margin-right: auto; }
+}
+.page > section.screen:not(#intro) { padding-top: 12px; padding-bottom: 12px; }
+.page > section#about.about2.screen { padding-top: 8px; padding-bottom: 8px; }
+#about .big { font-size: clamp(38px, 5.4vh, 60px); margin-bottom: 4px; }
+@media (min-width: 761px) { .page > section#about > .pathbar { margin-bottom: 2px; padding-top: 3px; padding-bottom: 3px; } }
+.page > section#about.about2.screen { padding-top: 6px; padding-bottom: 6px; }
+
+/* Highlights sebagai Finder Gallery View */
+.gv-win { display: flex; flex-direction: column; height: clamp(420px, calc(100vh - var(--mb) - 150px), 640px); }
+.gv-win .win-bar { display: flex; align-items: center; gap: 14px; }
+.gv-wt { flex: 1; text-align: center; font-size: 13px; color: #5f6368; }
+.gv-view { display: flex; gap: 3px; padding: 3px; border-radius: 7px; background: #e9e9ec; }
+.gv-view b { width: 16px; height: 12px; border-radius: 3px; background: #c9ccd1; }
+.gv-view b.on { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.gv-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
+.gv-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: #fafafb; border-right: 1px solid var(--line); }
+.gv-prev { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 18px 22px 10px; }
+.gv-prev img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 10px 28px rgba(0,0,0,.16); }
+.gv-strip { display: flex; justify-content: center; gap: 10px; padding: 10px 16px 14px; border-top: 1px solid var(--line); background: #f4f4f6; }
+.gv-th { all: unset; cursor: pointer; width: 108px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.gv-th span { width: 100%; aspect-ratio: 4/3; border-radius: 7px; overflow: hidden; border: 3px solid transparent; box-sizing: border-box; }
+.gv-th img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 4px; }
+.gv-th em { font-style: normal; font-size: 11px; line-height: 1.25; color: #5f6368; text-align: center; padding: 1px 6px; border-radius: 4px; max-width: 100%; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.gv-th.on span { border-color: #1677e5; }
+.gv-th.on em { background: #1677e5; color: #fff; }
+.gv-info { min-height: 0; overflow: auto; padding: 22px 22px 20px; display: flex; flex-direction: column; }
+.gv-kind { margin: 0 0 6px; font: 500 11px 'JetBrains Mono', monospace; color: #1677e5; }
+.gv-title { margin: 0 0 10px; font-size: 18px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; }
+.gv-desc { margin: 0 0 16px; font-size: 13px; line-height: 1.6; color: #5f6368; }
+.gv-meta { margin: 0 0 18px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 56px 1fr; gap: 6px 10px; font-size: 12px; }
+.gv-meta dt { color: #8a8f98; } .gv-meta dd { margin: 0; color: #1d1d1f; }
+.gv-open { margin-top: auto; align-self: flex-start; font-size: 13px; font-weight: 500; text-decoration: none; color: #fff; background: #1677e5; padding: 7px 16px; border-radius: 7px; }
+.gv-open:hover { background: #0f66c9; }
+@media (max-width: 760px) {
+  .gv-win { height: auto; }
+  .gv-body { grid-template-columns: 1fr; }
+  .gv-main { border-right: 0; border-bottom: 1px solid var(--line); }
+  .gv-prev { height: 220px; flex: none; }
+  .gv-strip { justify-content: flex-start; overflow-x: auto; }
+  .gv-th { width: 84px; flex-shrink: 0; }
+}
+/* Folder "All projects" di ujung strip Gallery View */
+.gv-all { text-decoration: none; }
+.gv-all span { display: flex; align-items: center; justify-content: center; background: #fff; border: 1px dashed #c9d9ee !important; }
+.gv-all .folder.big { width: 46px; height: 34px; margin: 6px 0 0; }
+.gv-all .folder.big::before { top: -6px; }
+.gv-all em { color: #1677e5; font-weight: 500; }
+.gv-all:hover span { border-color: #1677e5 !important; background: #f3f8ff; }
+
+/* Table of content digabung ke jendela Highlights sebagai sidebar Finder */
+#projects.merged { display: none !important; }
+.gv-body.has-side { grid-template-columns: 196px minmax(0, 1fr) 280px; }
+.gv-side { min-height: 0; overflow-y: auto; padding: 14px 10px; background: rgba(244,244,246,.9); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 1px; }
+.gv-sh { margin: 10px 8px 4px; font-size: 11px; font-weight: 600; color: #9a9ea6; }
+.gv-sh:first-child { margin-top: 0; }
+.gv-si { display: flex; align-items: center; gap: 9px; padding: 5px 8px; border-radius: 6px; font-size: 12.5px; color: #1d1d1f; text-decoration: none; line-height: 1.25; }
+.gv-si:hover { background: #e6e7ea; }
+.gv-si.on { background: #dcdde1; font-weight: 500; }
+.gv-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+.gv-ic { flex-shrink: 0; }
+.gv-ic.folder { width: 16px !important; height: 12px !important; margin-top: 3px; }
+.gv-ic.folder::before { top: -3px !important; }
+.gv-star { width: 14px; height: 14px; background: #1677e5; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.has-side .gv-th { width: 92px; }
+.has-side .gv-strip { gap: 8px; }
+@media (max-width: 760px) {
+  .gv-body.has-side { grid-template-columns: 1fr; }
+  .gv-side { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--line); }
+  .gv-sh { display: none; }
+}
+
+/* Tools: GIS dan Data penuh satu baris, Visualization dan Work berdampingan supaya seimbang (12 / 10 / 6+6) */
+.about2 .dock-wrap { display: grid; grid-template-columns: 1fr 1fr; justify-items: stretch; align-items: start; }
+.about2 .dock-group:nth-child(-n+2) { grid-column: 1 / -1; }
+.about2 .dock-group { align-items: stretch; }
+.about2 .dock-group .dock { justify-content: center; }
+.about2 .dock-cap { text-align: center; }
+@media (max-width: 760px) { .about2 .dock-wrap { grid-template-columns: 1fr; } }
+/* Tools: sudut bawah ikut membulat; Languages diberi judul seperti jendela lain */
+.about2 .win-tools .dock-wrap { border-radius: 0 0 12px 12px; }
+.ab-right .sub.sub-lang { margin: 12px 0 8px; }
+.ab-right .sub-lang + .win-lang { margin-top: 0; }
+/* Publications: judul kecil di atas setiap jendela, sama seperti About */
+.pa .sub { font-size: 15px; margin: 0 0 8px; }
+.pa-right { gap: 12px; }
+@media (max-height: 800px) { .pa .files-list { padding: 4px 8px; gap: 0; } .pa .files-list .file { padding: 7px 12px; } }
+/* Hero: nama lengkap satu baris menggantikan "about me" */
+#intro h1.sel { font-size: clamp(40px, 4vw, 60px) !important; letter-spacing: -.02em; }
+@media (min-width: 761px) { #intro h1.sel { white-space: nowrap; } }
+@media (max-width: 760px) { #intro h1.sel { font-size: clamp(30px, 9vw, 40px) !important; } }
+/* Contact: logo asli menggantikan huruf di avatar */
+.av svg { width: 17px; height: 17px; fill: #fff; display: block; }
+.av-ig { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
+
+/* HP: tabel Finder jadi daftar bertumpuk, tanggal dan Open di baris bawah */
+@media (max-width: 760px) {
+  .fr-head { display: none !important; }
+  .fr-row, .win-edu .fr-row, #experience .win-work .fr-row {
+    grid-template-columns: 1fr auto; grid-template-areas: "name name" "date open";
+    row-gap: 4px; column-gap: 10px; padding: 12px 14px !important; font-size: 13px;
+  }
+  .fr-row .fr-name { grid-area: name; align-items: flex-start; }
+  .fr-row .fr-date { grid-area: date; padding-left: 42px; font-size: 12px !important; }
+  .fr-row .fr-open { grid-area: open; font-size: 12.5px !important; }
+  .fr-row .fr-open.off { visibility: hidden; }
+  .fr-name img, .mini-folder, #experience .win-work .fr-name img { width: 30px !important; height: 30px !important; margin-top: 2px; }
+  .fr-name b, #experience .win-work .fr-name b { font-size: 14px !important; line-height: 1.3; }
+  .fr-name small, #experience .win-work .fr-name small { font-size: 12.5px !important; line-height: 1.35; display: block; margin-top: 1px; }
+}
+/* Tools: ruang untuk label dua baris (Avenza Maps, Global Mapper) di baris terakhir */
+.about2 .dock { padding-bottom: 20px; }
+.about2 .app.two { margin-bottom: 12px; }
+@media (max-width: 760px) { .about2 .dock { padding-bottom: 24px; } }
+
+/* HP: sidebar Highlights jadi satu baris tag yang bisa digeser ke samping */
+@media (max-width: 760px) {
+  .gv-side { flex-wrap: nowrap !important; overflow-x: auto; gap: 6px !important; padding: 10px 12px !important; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .gv-side::-webkit-scrollbar { display: none; }
+  .gv-side .gv-si { flex-shrink: 0; white-space: nowrap; padding: 6px 11px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #e3e4e8; font-size: 12.5px; }
+  .gv-side .gv-si.on { background: #1d1d1f; color: #fff; box-shadow: none; }
+  .gv-side .gv-si.on .gv-star { background: #fff; }
+}
+/* HP: strip gambar kecil di Highlights digeser tanpa scrollbar */
+@media (max-width: 760px) {
+  .gv-strip { scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 12px; }
+  .gv-strip::-webkit-scrollbar { display: none; }
+}
+
+/* HP: petunjuk bisa digeser, pinggir kanan memudar + titik halaman ala iPhone */
+.gv-dots { display: none; }
+@media (max-width: 760px) {
+  .gv-side, .gv-strip { -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); }
+  .gv-side.end, .gv-strip.end { -webkit-mask-image: none; mask-image: none; }
+  .gv-strip { padding-bottom: 6px !important; }
+  .gv-dots { display: flex; justify-content: center; gap: 7px; padding: 2px 0 12px; background: #f4f4f6; }
+  .gv-dots i { width: 7px; height: 7px; border-radius: 50%; background: #c7c8cd; transition: background .2s, width .2s; }
+  .gv-dots i.on { background: #1d1d1f; width: 18px; border-radius: 4px; }
+}
+/* Highlights: pilihan ganti hanya saat diklik; saat kursor di atas gambar cukup diberi tanda tipis */
+.gv-th:not(.on):hover span { border-color: #c9d6ea; }
+
+/* HP: foto hero lebih kecil, nama muat satu baris dan kotak seleksi pas dengan teksnya */
+@media (max-width: 760px) {
+  #intro .cut .me { max-height: 250px !important; }
+  #intro h1.sel { font-size: min(7.6vw, 34px) !important; white-space: nowrap; padding: 0 12px 5px !important; }
+  #intro .sel i { width: 12px; height: 12px; } #intro .sel i.a { left: -6px; top: -8px; } #intro .sel i.b { right: -6px; bottom: -8px; }
+  #intro .role { font-size: 19px; }
+}
+/* HP: sapaan, nama, dan posisi di tengah; paragraf tetap rata kiri supaya enak dibaca */
+@media (max-width: 760px) {
+  #intro .hello, #intro .role { text-align: center; }
+  #intro h1.sel { display: table; margin-left: auto; margin-right: auto; }
+}
+/* Contact: tombol kirim tetap bulat; teks ajakan satu baris, dipotong "..." kalau layar sempit */
+.msgs-input .send { flex: 0 0 28px; }
+.msgs-input > span:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) { .msgs-input { margin-top: 16px; } }
+/* Tools: dua kotak bawah (Visualization dan Work) sama tinggi */
+@media (min-width: 761px) {
+  .about2 .dock-group:nth-child(n+3) { align-self: stretch; display: flex; flex-direction: column; }
+  .about2 .dock-group:nth-child(n+3) .dock { flex: 1; align-content: flex-start; }
+}
+
+/* Hero: menu klik kanan hidup, kursor berpindah dari satu pilihan ke pilihan lain */
+#intro .ctx div { transition: background .25s ease; cursor: default; }
+#intro .ctx::after { top: var(--cy, 64px); left: var(--cx, 112px); transition: top .5s cubic-bezier(.45, 0, .2, 1), left .5s cubic-bezier(.45, 0, .2, 1), transform .12s ease; }
+#intro .ctx.press::after { transform: scale(.86); }
+#intro .ctx.real::after { opacity: 0; transition: opacity .2s; }
+/* Kontur dibuat lebih transparan supaya tidak bersaing dengan tulisan */
+body { background: linear-gradient(rgba(255,255,255,.45), rgba(255,255,255,.45)), #fff url("assets/logos/kontur-soft.jpg") center top / 1800px auto repeat; }
+body::before { opacity: .55; }
+
+/* Ikon folder kecil (Experience, Certificate, path bar) pakai bentuk utuh yang sama dengan folder desktop */
+.mini-folder, .pathbar i { background: none !important; border-radius: 0 !important; }
+.mini-folder::before, .pathbar i::before { left: 0 !important; right: 0; bottom: 0; top: -4px !important; width: auto !important; height: auto !important; border-radius: 0 !important;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 84' preserveAspectRatio='none'%3E%3Cpath d='M7 0H33C37 0 39.5 1.6 41.5 4.5L44.5 9H93C97 9 100 12 100 16V77C100 81 97 84 93 84H7C3 84 0 81 0 77V7C0 3 3 0 7 0Z' fill='%234aa9ee'/%3E%3Crect y='17' width='100' height='67' rx='7' fill='%236cbcf5'/%3E%3Crect x='3' y='17' width='94' height='1.6' rx='.8' fill='%23ffffff' fill-opacity='.35'/%3E%3C/svg%3E") center / 100% 100% no-repeat !important; }
+.pathbar i::before { top: -2px !important; }
+@media (max-width: 760px) { .fr-name .mini-folder { height: 23px !important; margin-top: 6px; } }
+/* Footer diisi putih supaya kontur latar tidak terlihat di bagian paling bawah */
+.foot { background: #fff; }
+/* HP: foto hero diberi jarak dari menu atas */
+@media (max-width: 760px) { #intro .cut { margin-top: 28px !important; } }
+
+/* Satu huruf di halaman utama: label kecil yang tadinya JetBrains Mono ikut Poppins */
+.count, .tc .n, .pc-tag, .tml-years span, .pinnote, .gv-kind { font-family: Poppins, Arial, sans-serif !important; font-variant-numeric: tabular-nums; letter-spacing: 0; }

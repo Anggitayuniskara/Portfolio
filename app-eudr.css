@@ -1,0 +1,137 @@
+:root { --ink: #1d1d1f; --ink2: #1d1d1f; --muted: #6e7380; --grid: #e6e6ea; --head: #f4f4f6; --paper: #f5f5f7; --line: #e6e6ea; --blue: #1677e5; }
+.tata { height: calc(100vh - 46px) !important; }
+/* Panel kiri: kartu putih membulat */
+.kiri { background: #f5f5f7 !important; border-right: 1px solid #e3e3e7 !important; padding: 8px 0; }
+.blok { background: #fff; border: 1px solid #e6e6ea !important; border-radius: 12px; margin: 8px 14px; padding: 16px 18px !important; }
+.blok[style*="border-bottom:0"] { background: none; border: 0 !important; }
+.blok h2 { font-size: 12.5px !important; font-weight: 600; color: #8a8f98 !important; margin-bottom: 12px !important; }
+.blok h2 .no { color: var(--blue) !important; }
+/* Pilihan unggah dan gambar */
+.drop { border: 1.5px dashed #c9ccd3 !important; border-radius: 12px; background: #fafafb !important; transition: background .15s, border-color .15s !important; }
+.drop:hover, .drop.over { background: #eef5fe !important; border-color: var(--blue) !important; }
+.drop b { color: #1d1d1f !important; font-weight: 600; font-size: 15px !important; }
+.drop span { color: #8a8f98 !important; font-size: 12.5px !important; }
+.drop::before { content: ""; width: 44px; height: 44px; border-radius: 11px; background: #e8f1fc center / 22px no-repeat; margin-bottom: 6px; }
+#drop::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231677e5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4M7 9l5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E"); }
+#drawBtn::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231677e5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 19l3-9 8-4 3 9-9 3z'/%3E%3Ccircle cx='5' cy='19' r='1.5'/%3E%3Ccircle cx='8' cy='10' r='1.5'/%3E%3Ccircle cx='16' cy='6' r='1.5'/%3E%3Ccircle cx='19' cy='15' r='1.5'/%3E%3C/svg%3E"); }
+/* Tautan dan tombol teks jadi biru tanpa garis bawah */
+.atau button, .barisaksi button, .barisaksi label, .format summary, .rinci summary, .kiri a { color: var(--blue) !important; text-decoration: none !important; font-weight: 500; }
+.atau, .ket, .sumber summary { color: #8a8f98 !important; }
+.barisaksi .kanan { gap: 6px !important; flex-wrap: wrap; }
+.barisaksi .kanan button, .barisaksi .kanan label { background: #f0f0f3 !important; border-radius: 7px; padding: 4px 10px !important; color: #1d1d1f !important; font-size: 12.5px !important; }
+.barisaksi .kanan button:hover, .barisaksi .kanan label:hover { background: #e4e4e9 !important; }
+.saring select { border: 1px solid #d9d9de !important; border-radius: 7px; padding: 3px 6px !important; background: #fff !important; }
+/* Tabel lapang tanpa kotak */
+table.mini th, table.mini td, table.kv td, table.reg th, table.reg td { border: 0 !important; background: none; padding: 8px 14px 8px 0 !important; }
+table.mini th, table.reg thead th { color: #8a8f98 !important; font-weight: 500 !important; border-bottom: 1px solid #d9d9de !important; background: #fff !important; }
+table.mini td:first-child { font-weight: 500 !important; }
+table.kv td { border-bottom: 1px solid #f0f0f3 !important; }
+table.kv td:first-child { color: #8a8f98 !important; }
+table.reg td.n { background: none !important; color: #b0b4bc !important; }
+table.reg tbody tr:hover td:not(.n) { outline: 0 !important; background-color: #f4f8fe; }
+table.reg tbody tr.sel td { box-shadow: none !important; background-color: #e3eefc !important; }
+.grid-wrap { border: 0 !important; border-radius: 0; }
+td.merah, td.kuning, td.hijau, td.abu { border-radius: 0; }
+:root { --merah: #fde8e6; --kuning: #fdf3d6; --hijau: #e5f3e1; --abu: #f0f0f3; }
+/* Kartu angka dan syarat */
+.fakta, .syarat { border: 1px solid #e6e6ea !important; border-radius: 10px; overflow: hidden; }
+.fakta div + div, .syarat > div + div { border-left-color: #e6e6ea !important; }
+@media (max-width: 1000px) { .tata { height: auto !important; } }
+/* Warna status di tabel tetap terlihat */
+table.reg td.merah, table.kv td.merah, table.mini td.merah { background: var(--merah) !important; color: #9b1c12; }
+table.reg td.kuning, table.kv td.kuning, table.mini td.kuning { background: var(--kuning) !important; color: #8a5a00; }
+table.reg td.hijau, table.kv td.hijau, table.mini td.hijau { background: var(--hijau) !important; color: #24572f; }
+table.reg td.abu, table.kv td.abu { background: var(--abu) !important; }
+table.reg td.merah, table.reg td.kuning, table.reg td.hijau, table.reg td.abu { padding-left: 10px !important; }
+/* Status di register cukup ditandai warna tulisan, tanpa blok latar */
+table.reg td.merah, table.reg td.kuning, table.reg td.hijau, table.reg td.abu { background: none !important; padding-left: 0 !important; font-weight: 600; }
+table.reg tbody tr.sel td { background-color: #e3eefc !important; }
+
+
+/* Panel hasil gaya B: ringkas seperti dokumen, tanpa kartu di dalam kartu */
+#hasil > .blok:first-child, #detail { background: none !important; border: 0 !important; }
+#hasil > .blok:first-child { padding-bottom: 4px !important; }
+.barisaksi { align-items: center !important; }
+.barisaksi b { font-size: 12.5px !important; font-weight: 500 !important; color: #8a8f98; }
+.barisaksi .kanan { gap: 14px !important; }
+.barisaksi .kanan button, .barisaksi .kanan label { background: none !important; padding: 0 !important; border-radius: 0; color: var(--blue) !important; font-size: 12.5px !important; font-weight: 500; }
+.barisaksi .kanan button:hover, .barisaksi .kanan label:hover { background: none !important; text-decoration: underline !important; text-underline-offset: 3px; }
+#detail .besar { font-size: 22px !important; font-weight: 600 !important; letter-spacing: -.01em; margin: 4px 0 0 !important; line-height: 1.25; }
+#detail .besar.abu { color: #8a8f98; }
+#detail .sub { font-size: 12.5px; color: #8a8f98; margin: 2px 0 16px; }
+#detail .cek { border-top: 1px solid #e3e3e7; }
+#detail .chk { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #e3e3e7; }
+#detail .chk i { width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; margin-top: 1px; display: grid; place-items: center; color: #fff; font: 600 12px/1 Poppins, sans-serif; font-style: normal; }
+#detail .chk.merah i { background: #d93025; } #detail .chk.merah i::before { content: "\2715"; }
+#detail .chk.kuning i, #detail .chk.abu i { background: #e8a10b; } #detail .chk.kuning i::before, #detail .chk.abu i::before { content: "!"; }
+#detail .chk.hijau i { background: #1e8e3e; } #detail .chk.hijau i::before { content: "\2713"; }
+#detail .chk p { margin: 0; font-size: 13.5px; line-height: 1.45; color: #1d1d1f; }
+#detail .chk b { font-weight: 600; }
+#detail .chk small { display: block; font-size: 12.5px; color: #6e737b; margin-top: 2px; }
+#detail .tl { background: #fff; border-radius: 10px; padding: 12px 14px; margin: 18px 0 12px !important; font-size: 13px !important; line-height: 1.5; box-shadow: 0 0 0 .5px rgba(0,0,0,.1); }
+#detail .tl b { display: block; font-size: 11px; color: #8a8f98; font-weight: 500; margin-bottom: 2px; }
+#detail .rinci summary { list-style: none; font-size: 12.5px !important; }
+#detail .rinci summary::-webkit-details-marker { display: none; }
+#detail .rinci[open] summary { margin-bottom: 4px; }
+.barisaksi .kanan #tambahGambar.aktif { color: #fff !important; background: var(--blue) !important; padding: 2px 10px !important; border-radius: 6px; text-decoration: none !important; }
+
+/* Syarat EUDR sebagai daftar periksa, bentuknya sama dengan baris syarat di panel hasil, tanpa garis */
+.nilai h3 { font-size: 15px; font-weight: 600; margin: 0 0 12px; color: #1d1d1f; }
+.nilai .chk { display: flex; gap: 12px; padding: 0 0 14px; }
+.nilai .chk i { width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; margin-top: 1px; border: 1.5px solid #c4c7cc; box-sizing: border-box; }
+.nilai .chk p { margin: 0; font-size: 14px; line-height: 1.5; color: #1d1d1f; }
+.nilai .chk b { display: block; font-weight: 600; }
+.nilai .chk small { display: block; font-size: 13px; color: #6e737b; margin-top: 2px; }
+.nilai .hs { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 6px 0 6px; font-size: 13px; font-weight: 500; }
+.nilai .hs em { font-style: normal; display: inline-flex; align-items: center; gap: 7px; color: #1d1d1f; }
+.nilai .hs em::before { content: ""; width: 9px; height: 9px; border-radius: 50%; }
+.nilai .hs .hijau::before { background: #1e8e3e; } .nilai .hs .kuning::before { background: #e8a10b; } .nilai .hs .merah::before { background: #d93025; }
+.nilai .hk { font-size: 13px; color: #4a4f57; margin: 0; line-height: 1.55; }
+.nilai .ket { margin-top: 14px !important; font-size: 12.5px !important; line-height: 1.6; }
+
+/* Tautan buka-tutup tanpa segitiga: cukup tulisan biru (atau abu-abu untuk catatan sumber) */
+.kiri summary { list-style: none; cursor: pointer; }
+.kiri summary::-webkit-details-marker { display: none; }
+.kiri summary::marker { content: ""; }
+.kiri summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Hasil banyak kebun gaya A: ringkasan satu kalimat, tab saring berjumlah, register tanpa kartu */
+.ringkasan { font-size: 15px !important; line-height: 1.5 !important; color: #1d1d1f; margin: 14px 0 0 !important; }
+.ringkasan b { font-weight: 600; }
+.ringkasan b.merah { color: #c5221f !important; } .ringkasan b.kuning { color: #b06000 !important; } .ringkasan b.hijau { color: #1e8e3e !important; }
+#regBlok { background: none !important; border: 0 !important; padding-top: 6px !important; }
+.tab { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; margin: 0 0 12px; background: #e6e6ea; border-radius: 8px; }
+.tab[hidden] { display: none; }
+.tab button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 6px; font: 400 12.5px Poppins, sans-serif; color: #4a4f57; }
+.tab button:hover { color: #1d1d1f; }
+.tab button.on { background: #fff; color: #1d1d1f; font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,.14); }
+.tab button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.tab em { font-style: normal; font-size: 11.5px; color: #8a8f98; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot.merah { background: #d93025; } .dot.kuning { background: #e8a10b; } .dot.hijau { background: #1e8e3e; } .dot.abu { background: #a0a4ab; }
+table.reg td.st { white-space: nowrap; }
+table.reg td.st .dot { margin-right: 7px; vertical-align: 1px; }
+table.reg td.id { white-space: nowrap; }
+/* "Tambah file" sejajar dengan tautan lain */
+.barisaksi .kanan { align-items: center !important; }
+.barisaksi .kanan label { display: inline-flex; align-items: center; line-height: inherit; }
+#regBlok .grid-wrap, #regBlok table.reg, #regBlok table.reg thead th { background: transparent !important; }
+#regBlok table.reg tbody td { background-color: transparent; }
+#regBlok table.reg tbody tr.sel td { background-color: #e3eefc !important; }
+#regBlok table.reg tbody tr:hover td { background-color: #ebebef; }
+#regBlok table.reg th { white-space: nowrap; }
+/* HP: register jadi daftar bertumpuk supaya kolom alasan tidak terjepit */
+@media (max-width: 560px) {
+  #regBlok table.reg thead { display: none; }
+  #regBlok table.reg, #regBlok table.reg tbody { display: block; }
+  #regBlok table.reg tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 8px; border-radius: 8px; }
+  #regBlok table.reg tbody td { padding: 0 !important; background: none !important; }
+  #regBlok table.reg tbody tr.sel { background: #e3eefc; }
+  #regBlok table.reg td.id { grid-column: 1; }
+  #regBlok table.reg td.r { grid-column: 2; grid-row: 1; }
+  #regBlok table.reg td.st { grid-column: 1 / -1; font-size: 13px; }
+  #regBlok table.reg td:last-child { grid-column: 1 / -1; color: #4a4f57; font-size: 13px; }
+  #regBlok table.reg tr.kosong td { grid-column: 1 / -1; }
+  #regBlok .grid-wrap { max-height: none; }
+  #regBlok table.reg td.r::after { content: " ha"; color: #8a8f98; }
+}

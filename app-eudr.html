@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script src="file-shim.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengecek EUDR Sawit</title>
+  <meta name="description" content="Pengecekan awal kebun sawit di Kabupaten Bengkalis terhadap persyaratan bebas deforestasi EUDR dan status kawasan hutan.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">
+  <style>
+    :root { --ink: #142720; --ink2: #1f3a30; --muted: #5b6964; --grid: #d4d7cf; --head: #eceee8; --paper: #F5F6F1; --ochre: #C08A2E;
+            --merah: #f6d3cf; --kuning: #fbecc0; --hijau: #d7ead2; --abu: #e5e7e3; --m: #b42318; --k: #b7791f; --h: #2f6b3f; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { background: var(--paper); color: var(--ink); font: 13.5px/1.5 "Segoe UI", Arial, sans-serif; }
+    .kepala { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 12px 22px; background: var(--ink); color: #e9eee9; }
+    .kepala .logo { font-weight: 700; font-size: 1.08rem; color: #fff; }
+    .kepala .logo span { color: var(--ochre); }
+    .kepala .sub { font-size: .84rem; color: #b9c6bf; }
+    .kepala a { margin-left: auto; color: #e3c27e; text-decoration: none; font-size: .86rem; }
+    .kepala a:hover { text-decoration: underline; }
+    .status { padding: 6px 22px; font-size: 12.5px; background: #f3ead3; display: none; }
+    .tata { display: grid; grid-template-columns: minmax(560px, 56%) 1fr; height: calc(100vh - 47px); min-height: 560px; }
+    .kiri { overflow-y: auto; border-right: 1px solid var(--grid); background: var(--paper); }
+    .blok { padding: 18px 22px; border-bottom: 1px solid var(--grid); }
+    .blok h2 { font-size: 13px; margin: 0 0 10px; color: var(--ink); }
+    .blok h2 .no { display: inline-block; width: 20px; color: var(--ochre); }
+    .pilihan { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pilihan .drop { font: inherit; width: 100%; height: 100%; }
+    .drop { display: block; border: 2px dashed #a9b0a8; background: #fff; padding: 16px 16px; text-align: center; cursor: pointer; transition: background .15s, border-color .15s; }
+    .drop:hover, .drop.over { background: #f1f4ee; border-color: var(--ink); }
+    .drop b { display: block; font-size: 15px; color: var(--ink); }
+    .drop span { color: var(--muted); font-size: 12.5px; }
+    .drop input { display: none; }
+    .atau { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .atau button { background: none; border: 0; padding: 0; font: inherit; color: #8a6420; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .dua { display: grid; grid-template-columns: 170px 1fr; gap: 16px; align-items: start; }
+    table.mini { border-collapse: collapse; font-size: 12.5px; width: 100%; }
+    table.mini th, table.mini td { border: 1px solid var(--grid); padding: 4px 8px; text-align: left; background: #fff; vertical-align: top; }
+    table.mini th { background: var(--head); }
+    table.mini td.hijau { background: var(--hijau); } table.mini td.kuning { background: var(--kuning); } table.mini td.merah { background: var(--merah); }
+    table.mini td:first-child { white-space: nowrap; font-weight: 600; }
+    .ket { color: var(--muted); font-size: 12px; line-height: 1.55; margin: 0; }
+    .barisaksi { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+    .barisaksi b { font-size: 14px; }
+    .barisaksi button, .barisaksi label { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; color: #8a6420; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .barisaksi .kanan { margin-left: auto; display: flex; gap: 14px; }
+    .saring { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 12.5px; color: var(--muted); }
+    .saring select { font: inherit; font-size: 12.5px; padding: 2px 4px; border: 1px solid #b9bdb5; background: #fff; }
+    .grid-wrap { max-height: 46vh; overflow: auto; background: #fff; border: 1px solid var(--grid); }
+    table.reg { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+    table.reg th, table.reg td { border: 1px solid var(--grid); padding: 5px 7px; vertical-align: top; }
+    table.reg td small { display: block; font-size: 11px; color: var(--muted); }
+    table.reg td.r { white-space: nowrap; width: 1%; text-align: right; }
+    table.reg th.r { width: 1%; text-align: right; min-width: 70px; }
+    table.reg td.id { white-space: nowrap; font-weight: 600; }
+    table.reg thead th { position: sticky; top: 0; background: var(--head); font-weight: 600; font-size: 12px; text-align: left; z-index: 1; vertical-align: bottom; line-height: 1.3; }
+    table.reg td.n { background: var(--head); color: var(--muted); text-align: right; width: 30px; }
+    table.reg tbody tr { cursor: pointer; }
+    table.reg tbody tr:hover td:not(.n) { outline: 1px solid #9aa19c; outline-offset: -1px; }
+    table.reg tbody tr.sel td { box-shadow: inset 0 2px 0 var(--ink), inset 0 -2px 0 var(--ink); }
+    td.merah { background: var(--merah); } td.kuning { background: var(--kuning); } td.hijau { background: var(--hijau); } td.abu { background: var(--abu); }
+    .kosong td { color: var(--muted); font-style: italic; text-align: center; padding: 20px; }
+    .ringkasan { font-size: 14px; line-height: 1.6; margin: 10px 0 0; }
+    .ringkasan b.hijau, .vonis.hijau { color: var(--h); } .ringkasan b.kuning, .vonis.kuning { color: var(--k); } .ringkasan b.merah, .vonis.merah { color: var(--m); }
+    .vonis { font-weight: 700; }
+    .catatan h2 { font-size: 15px; margin: 0; }
+    .catatan h2 small { font-weight: 400; font-size: 12.5px; color: var(--muted); margin-left: 6px; }
+    .catatan h3 { font-size: 13px; margin: 16px 0 6px; }
+    .catatan p { margin: 6px 0 0; }
+    table.kv { border-collapse: collapse; width: 100%; background: #fff; font-size: 12.5px; }
+    table.kv td { border: 1px solid var(--grid); padding: 5px 8px; vertical-align: top; }
+    table.kv td:first-child { width: 42%; color: var(--muted); }
+    table.kv tr.hasil td { font-weight: 600; }
+    table.kv td.merah { background: var(--merah); } table.kv td.kuning { background: var(--kuning); } table.kv td.hijau { background: var(--hijau); } table.kv td.abu { background: var(--abu); }
+    #map { height: 100%; min-height: 360px; background: #dfe3df; }
+    .wm-panel { background: #fff; border: 1px solid #9aa19c; font: 12px/1.4 "Segoe UI", Arial, sans-serif; min-width: 200px; }
+    .wm-panel header { display: flex; justify-content: space-between; padding: 6px 9px; font-weight: 600; cursor: pointer; border-bottom: 1px solid #d5d8d2; }
+    .wm-panel .wm-body { padding: 5px 9px 7px; }
+    .wm-panel.collapsed .wm-body { display: none; }
+    .wm-panel.collapsed header { border-bottom: 0; }
+    .wm-panel label { display: flex; gap: 6px; align-items: center; margin: 3px 0; cursor: pointer; }
+    .wm-group { font-size: 11px; color: #777; margin: 6px 0 2px; }
+    .legend { background: #fff; border: 1px solid #9aa19c; padding: 6px 9px; font-size: 11.5px; line-height: 1.55; }
+    .legend b { display: block; }
+    .legend i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; vertical-align: -1px; }
+    .legend:empty { display: none; }
+    .plot-label { background: rgba(20,39,32,.85); color: #fff; border: 0; border-radius: 0; font: 600 10px "Segoe UI", Arial, sans-serif; padding: 1px 5px; box-shadow: none; }
+    .plot-label::before { display: none; }
+    .vonis3 { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+    .vonis3 b { margin-right: 5px; }
+    .fakta { display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; border: 1px solid var(--grid); }
+    .fakta div { padding: 10px 12px; }
+    .fakta div + div { border-left: 1px solid var(--grid); }
+    .fakta strong { display: block; font-size: 20px; line-height: 1.15; }
+    .fakta span { font-size: 12px; color: var(--muted); }
+    .batang { display: flex; height: 14px; margin-top: 12px; }
+    .batang i { display: block; height: 100%; }
+    .batang-ket { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 12px; color: var(--muted); }
+    .batang-ket i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
+    .format { margin-top: 10px; }
+    .format summary { cursor: pointer; color: #8a6420; font-size: 13px; }
+    .sumber summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+    .sumber p { margin-top: 6px; }
+    .hitung { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 10px; font-size: 13.5px; }
+    .hitung b { font-size: 20px; margin-right: 5px; font-variant-numeric: tabular-nums; }
+    .hitung .hijau b { color: var(--h); } .hitung .kuning b { color: var(--k); } .hitung .merah b { color: var(--m); }
+    .besar { font-size: 19px; font-weight: 700; margin: 8px 0 12px; }
+    .besar.hijau { color: var(--h); } .besar.kuning { color: var(--k); } .besar.merah { color: var(--m); }
+    .syarat { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--grid); background: #fff; }
+    .syarat > div { padding: 10px 12px; }
+    .syarat > div + div { border-left: 1px solid var(--grid); }
+    .syarat .lbl { font-size: 12px; color: var(--muted); }
+    .syarat .hs { font-weight: 700; font-size: 14px; margin: 2px 0 4px; }
+    .syarat .hs.hijau { color: var(--h); } .syarat .hs.kuning, .syarat .hs.abu { color: var(--k); } .syarat .hs.merah { color: var(--m); }
+    .syarat .ang { font-size: 13px; }
+    .tl { margin: 12px 0 0; font-size: 13.5px; }
+    .rinci { margin-top: 12px; }
+    .rinci summary { cursor: pointer; color: #8a6420; font-size: 13px; }
+    .rinci table { margin-top: 8px; }
+    .kiri { display: flex; flex-direction: column; }
+    #mulai:not([hidden]) { flex: 1; display: flex; flex-direction: column; }
+    #mulai > .blok:first-child { flex: 1; display: flex; flex-direction: column; }
+    #mulai .pilihan { flex: 1; min-height: 150px; }
+    #mulai .drop { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; }
+    #mulai .drop b { font-size: 17px; }
+    #mulai .drop span { max-width: 300px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 1000px) { .tata { grid-template-columns: 1fr; height: auto; } .kiri { border-right: 0; } #map { height: 60vh; } }
+    @media (max-width: 560px) { .pilihan, .syarat, .fakta { grid-template-columns: 1fr; } .syarat > div + div, .fakta div + div { border-left: 0; border-top: 1px solid var(--grid); } .blok { padding: 14px; } .dua { grid-template-columns: 1fr; } }
+    #cetak { display: none; }
+    @page { size: A4 landscape; margin: 14mm 12mm; }
+    @media print {
+      body > *:not(#cetak) { display: none !important; }
+      body { background: #fff; }
+      #cetak { display: block; color: #000; font: 10.5pt/1.4 "Times New Roman", Georgia, serif; }
+      #cetak .kop { text-align: center; border-bottom: 3px double #000; padding-bottom: 6px; margin-bottom: 10px; }
+      #cetak .kop .t1 { font-weight: 700; font-size: 13pt; letter-spacing: .03em; }
+      #cetak .kop .t2 { font-size: 10pt; }
+      #cetak table { border-collapse: collapse; width: 100%; }
+      #cetak table.id td { padding: 1px 0; vertical-align: top; }
+      #cetak table.id td:first-child { width: 42mm; }
+      #cetak h3 { font-size: 11pt; margin: 12px 0 4px; }
+      #cetak table.f th, #cetak table.f td { border: 1px solid #000; padding: 3px 5px; vertical-align: top; text-align: left; font-size: 9.5pt; }
+      #cetak table.f th { background: #e6e6e6; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #cetak table.f td.r { text-align: right; white-space: nowrap; }
+      #cetak table.f tr { page-break-inside: avoid; }
+      #cetak .ttd { margin-top: 18px; display: flex; justify-content: flex-end; }
+      #cetak .ttd div { width: 70mm; text-align: center; }
+      #cetak .ttd .garis { margin-top: 18mm; border-top: 1px solid #000; }
+      #cetak .kecil { font-size: 9pt; }
+    }
+  </style>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app-v2.css">
+  <link rel="stylesheet" href="app-eudr.css">
+</head>
+<body>
+
+  <header class="kepala">
+    <div class="logo">Pengecek EUDR Sawit Kabupaten Bengkalis</div>
+    <div class="sub">Uji tuntas kebun sawit terhadap syarat bebas deforestasi setelah 31 Desember 2020 dan status kawasan hutan</div>
+    <a href="project-eudr.html">Tentang alat ini</a>
+  </header>
+  <div class="status" id="status"></div>
+
+  <div class="tata">
+    <div class="kiri">
+
+      <div id="mulai">
+        <div class="blok">
+          <h2>Masukkan data kebun</h2>
+          <div class="pilihan">
+            <label class="drop" id="drop">
+              <b>Unggah file kebun</b>
+              <span>Tarik satu atau beberapa file ke sini, atau klik untuk memilih. GeoJSON, shapefile (.zip), atau CSV berkolom id, lat, lon, maksimal 500 kebun.</span>
+              <input type="file" id="fileIn" accept=".geojson,.json,.zip,.csv" multiple>
+            </label>
+            <button type="button" class="drop" id="drawBtn">
+              <b>Gambar kebun di peta</b>
+              <span>Klik titik-titik batas kebun langsung di peta. Gambar satu kebun, lalu lanjutkan ke kebun berikutnya sebanyak yang kamu mau.</span>
+            </button>
+          </div>
+          <div class="atau">Ingin mencoba dulu? <button type="button" id="demoBtn">Muat 13 contoh kebun</button> (data fiktif).</div>
+          <details class="format"><summary>Contoh format CSV</summary>
+            <table class="mini" style="width:auto;margin-top:8px"><tr><th>id</th><th>lat</th><th>lon</th></tr><tr><td>KBN-001</td><td>1,4521</td><td>101,6034</td></tr><tr><td>KBN-002</td><td>1,4607</td><td>101,6211</td></tr></table>
+            <p class="ket" style="margin-top:6px">Kebun berupa titik dicek dalam radius sekitar 56 m (setara 1 ha). Kebun lebih dari 4 ha sebaiknya berupa poligon.</p>
+          </details>
+        </div>
+        <div class="blok nilai">
+          <h3>Kebun memenuhi syarat EUDR jika</h3>
+          <div class="chk"><i></i><p><b>Bebas deforestasi</b><small>Tidak ada hutan 2020 yang hilang setelah 31 Desember 2020 menurut data Hansen, RADD, dan Kementerian Kehutanan</small></p></div>
+          <div class="chk"><i></i><p><b>Legal secara kawasan</b><small>Kebun berada di Areal Penggunaan Lain, bukan di kawasan hutan</small></p></div>
+          <div class="hs"><em class="hijau">Memenuhi syarat</em><em class="kuning">Perlu dicek</em><em class="merah">Tidak memenuhi</em></div>
+          <p class="hk">Satu syarat saja dilanggar, kebun tidak memenuhi. Kalau datanya belum pasti, kebun ditandai perlu dicek.</p>
+          <p class="ket">Sebagai gambaran, 97% dari 284.918 ha kebun sawit di Bengkalis bebas deforestasi, tetapi separuhnya berada di kawasan hutan (<a href="project-eudr.html">lihat project</a>).</p>
+        </div>
+      </div>
+
+      <div id="hasil" hidden>
+        <div class="blok">
+          <div class="barisaksi"><b>Hasil pengecekan</b><div class="kanan"><button type="button" id="tambahGambar" title="Gambar kebun lagi">Gambar lagi</button><label title="Tambah kebun dari file">Tambah file<input type="file" id="fileIn2" accept=".geojson,.json,.zip,.csv" multiple hidden></label><button type="button" id="resetBtn">Kembali ke awal</button><button type="button" id="csvBtn" title="Unduh register (CSV)">CSV</button><button type="button" id="printBtn" title="Cetak laporan (PDF)">PDF</button></div></div>
+          <p class="ringkasan" id="ringkas"></p>
+        </div>
+        <div class="blok" id="regBlok">
+          <div class="tab" id="saringWrap" role="tablist" aria-label="Saring kebun menurut kesimpulan"></div><select id="fSaring" hidden><option value="">semua kebun</option><option value="merah">tidak memenuhi syarat</option><option value="kuning">perlu dicek</option><option value="hijau">memenuhi syarat</option></select>
+          <div class="grid-wrap">
+            <table class="reg">
+              <thead><tr><th>Kebun</th><th class="r">Luas (ha)</th><th>Kesimpulan</th><th>Alasan</th></tr></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+          <p class="ket" style="margin-top:6px">Klik salah satu baris untuk melihat rincian kebun di bawah dan lokasinya di peta. Kebun di peta juga bisa diklik.</p>
+        </div>
+        <div class="blok catatan" id="detail"></div>
+      </div>
+
+      <div class="blok" style="border-bottom:0"><details class="sumber"><summary>Pengecekan awal untuk uji tuntas, bukan sertifikasi. Lihat sumber data</summary><p class="ket">Hutan 2020 dari peta JRC Uni Eropa (GFC2020 V4), sebaran sawit dari Forest Data Partnership, kehilangan tutupan pohon dari Hansen/UMD (2021–2025), peringatan radar RADD (sampai Oktober 2026), serta kawasan hutan dan deforestasi nasional dari Kementerian Kehutanan. Analisis pada grid sekitar 22 m.</p></details></div>
+    </div>
+    <div id="map" role="region" aria-label="Peta kebun sawit Kabupaten Bengkalis"></div>
+  </div>
+
+  <div id="cetak"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+  <script src="https://unpkg.com/esri-leaflet@3.0.12/dist/esri-leaflet.js"></script>
+  <script src="https://unpkg.com/shpjs@4.0.4/dist/shp.min.js"></script>
+  <script>
+    (function () {
+      var KHT = 'https://geoportal.planologi.kehutanan.go.id/server/rest/services/Peta_Interaktif_2026/';
+      var KAWASAN = { 0: 'Tidak terpetakan', 1: 'Kawasan konservasi', 2: 'Hutan lindung', 3: 'Hutan produksi tetap', 4: 'Hutan produksi terbatas', 5: 'Hutan produksi konversi', 6: 'Areal penggunaan lain', 7: 'Tubuh air' };
+      var PERIODE = { 1: '2020–2021', 2: '2021–2022', 3: '2022–2023', 4: '2023–2024', 5: '2024–2025' };
+      var BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      var ST = { merah: ['#c62828', 'Berisiko'], kuning: ['#e6a700', 'Perlu verifikasi'], hijau: ['#2e7d32', 'Bebas deforestasi'] };
+      var LG = { merah: ['#c62828', 'Kawasan lindung'], kuning: ['#e6a700', 'Kawasan hutan'], hijau: ['#2e7d32', 'APL'], abu: ['#9ca3af', 'Tak terpetakan'] };
+      var meta = null, cache = {}, results = [], saring = '', pilih = -1;
+      var setStatus = function (s) { var el = document.getElementById('status'); el.textContent = s; el.style.display = s ? 'block' : 'none'; };
+      var fmt = function (v, d) { return v.toLocaleString('id-ID', { minimumFractionDigits: d === undefined ? 1 : d, maximumFractionDigits: d === undefined ? 1 : d }); };
+
+      var map = L.map('map', { zoomSnap: 0.25 }).setView([1.5, 101.7], 9);
+      var bases = {
+        'Citra satelit (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri &mdash; Esri, Maxar, Earthstar Geographics' }),
+        'Abu-abu (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors' })
+      };
+      var activeBase = bases['Citra satelit (Esri)'].addTo(map);
+      L.control.scale({ imperial: false }).addTo(map);
+      var statusLayer = L.layerGroup().addTo(map);
+      var overlays = {
+        status: { name: 'Status EUDR seluruh sawit Bengkalis', layer: statusLayer },
+        kawasan: { name: 'Kawasan hutan (Juni 2026)', layer: L.esri.dynamicMapLayer({ url: KHT + 'KWSHUTAN_AR_250K/MapServer', f: 'image', opacity: 0.5, attribution: 'Kementerian Kehutanan' }) }
+      };
+      var kabLayer = L.geoJSON(null, { style: { color: '#fff', weight: 1.5, fill: false, dashArray: '4 3' }, interactive: false }).addTo(map);
+      var plotLayer = L.featureGroup().addTo(map);
+
+      var Panel = L.Control.extend({
+        options: { position: 'topright' },
+        onAdd: function () {
+          var d = L.DomUtil.create('div', 'wm-panel collapsed');
+          var h = '<header>Lapisan peta <span>▾</span></header><div class="wm-body">';
+          Object.keys(overlays).forEach(function (k) { h += '<label><input type="checkbox" data-k="' + k + '"' + (map.hasLayer(overlays[k].layer) ? ' checked' : '') + '>' + overlays[k].name + '</label>'; });
+          h += '<div class="wm-group">Peta dasar</div>';
+          Object.keys(bases).forEach(function (k, i) { h += '<label><input type="radio" name="base" value="' + k + '"' + (i === 0 ? ' checked' : '') + '>' + k + '</label>'; });
+          d.innerHTML = h + '</div>';
+          L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+          d.querySelector('header').addEventListener('click', function () { d.classList.toggle('collapsed'); });
+          d.querySelectorAll('input[data-k]').forEach(function (c) {
+            c.addEventListener('change', function () { var l = overlays[c.dataset.k].layer; if (c.checked) l.addTo(map); else map.removeLayer(l); legend(); });
+          });
+          d.querySelectorAll('input[name=base]').forEach(function (r) {
+            r.addEventListener('change', function () { map.removeLayer(activeBase); activeBase = bases[r.value].addTo(map); activeBase.bringToBack(); });
+          });
+          return d;
+        }
+      });
+      new Panel().addTo(map);
+      var legDiv;
+      var Legend = L.Control.extend({ options: { position: 'bottomright' }, onAdd: function () { legDiv = L.DomUtil.create('div', 'legend'); return legDiv; } });
+      new Legend().addTo(map);
+      function legend() {
+        legDiv.innerHTML = map.hasLayer(statusLayer) ? '<b>Status sawit 2024</b>' + ['hijau', 'kuning', 'merah'].map(function (k) { return '<div><i style="background:' + ST[k][0] + '"></i>' + ST[k][1] + '</div>'; }).join('') : '';
+      }
+      legend();
+
+      // Input kebun
+      // Kumpulan kebun yang sedang dicek; file baru mengganti, gambar dan "tambah" menambahkan
+      var kumpulan = [], modeGambar = false, nGambar = 0, tanpaZoom = false;
+      function featuresOf(gj) {
+        if (Array.isArray(gj)) return [].concat.apply([], gj.map(featuresOf));
+        return gj.type === 'FeatureCollection' ? gj.features : [gj.type === 'Feature' ? gj : { type: 'Feature', properties: {}, geometry: gj }];
+      }
+      function pakai(feats, gabung) { kumpulan = gabung ? kumpulan.concat(feats) : feats; run({ type: 'FeatureCollection', features: kumpulan }); }
+      var drawer = new L.Draw.Polygon(map, { allowIntersection: false, showArea: true, shapeOptions: { color: '#00e5ff', weight: 2.5, fillOpacity: 0.1 } });
+      function infoGambar() {
+        var el = document.getElementById('status'); el.style.display = 'block';
+        el.innerHTML = (nGambar ? nGambar + ' kebun sudah digambar. ' : '') + 'Klik titik-titik batas kebun di peta, lalu klik titik pertama untuk menutupnya. Setelah itu kamu bisa langsung menggambar kebun berikutnya. <button type="button" id="selesaiGambar" style="font:inherit;margin-left:8px;padding:1px 8px;border:1px solid #b9bdb5;background:#fff;cursor:pointer">Selesai menggambar</button>';
+        document.getElementById('selesaiGambar').addEventListener('click', selesaiGambar);
+      }
+      function mulaiGambar(gabung) {
+        if (!gabung) { kumpulan = []; nGambar = 0; }
+        modeGambar = true; drawer.enable(); infoGambar(); tandaGambar(true);
+      }
+      function selesaiGambar() { modeGambar = false; drawer.disable(); setStatus(''); tandaGambar(false); }
+      function tandaGambar(on) { var tg = document.getElementById('tambahGambar'); tg.textContent = on ? 'Selesai menggambar' : 'Gambar lagi'; tg.classList.toggle('aktif', on); }
+      document.getElementById('drawBtn').addEventListener('click', function () { mulaiGambar(false); });
+      map.on(L.Draw.Event.CREATED, function (e) {
+        var f = e.layer.toGeoJSON(); nGambar++; f.properties = { id_kebun: 'Kebun gambar ' + nGambar };
+        tanpaZoom = true; pakai([f], true);
+        if (modeGambar) setTimeout(function () { if (modeGambar) { drawer.enable(); infoGambar(); } }, 200);
+      });
+      document.getElementById('demoBtn').addEventListener('click', function () {
+        selesaiGambar(); fetch('assets/data/eudr/contoh-kebun.geojson').then(function (r) { return r.json(); }).then(function (g) { nGambar = 0; pakai(featuresOf(g), false); });
+      });
+      function bacaSatu(f) {
+        return new Promise(function (ok, gagal) {
+          var rd = new FileReader();
+          if (/\.zip$/i.test(f.name)) {
+            rd.onload = function () { shp(rd.result).then(function (gj) { ok(featuresOf(gj)); }).catch(function () { gagal(new Error('File ' + f.name + ' tidak bisa dibaca. Pastikan .zip berisi .shp, .shx, .dbf, dan .prj.')); }); };
+            rd.readAsArrayBuffer(f);
+          } else if (/\.csv$/i.test(f.name)) {
+            rd.onload = function () { try { ok(featuresOf(csvToGeo(rd.result))); } catch (err) { gagal(err); } };
+            rd.readAsText(f);
+          } else {
+            rd.onload = function () { try { ok(featuresOf(JSON.parse(rd.result))); } catch (err) { gagal(new Error('File ' + f.name + ' bukan GeoJSON yang valid.')); } };
+            rd.readAsText(f);
+          }
+        });
+      }
+      function bacaFile(list, gabung) {
+        list = Array.prototype.slice.call(list || []); if (!list.length) return;
+        selesaiGambar();
+        Promise.all(list.map(bacaSatu)).then(function (hasil) { pakai([].concat.apply([], hasil), gabung); }).catch(function (err) { setStatus(err.message); });
+      }
+      document.getElementById('fileIn').addEventListener('change', function (e) { bacaFile(e.target.files, false); e.target.value = ''; });
+      var drop = document.getElementById('drop');
+      ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+      ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+      drop.addEventListener('drop', function (e) { bacaFile(e.dataTransfer.files, false); });
+      function csvToGeo(txt) {
+        var rows = txt.trim().split(/\r?\n/).map(function (l) { return l.split(/[;,]/).map(function (s) { return s.trim().replace(/^"|"$/g, ''); }); });
+        var h = rows[0].map(function (s) { return s.toLowerCase(); });
+        var iLat = h.indexOf('lat'), iLon = h.indexOf('lon') >= 0 ? h.indexOf('lon') : h.indexOf('lng'), iId = h.indexOf('id');
+        if (iLat < 0 || iLon < 0) throw new Error('CSV harus memiliki kolom lat dan lon.');
+        return { type: 'FeatureCollection', features: rows.slice(1).map(function (r, i) {
+          return { type: 'Feature', properties: { id_kebun: iId >= 0 ? r[iId] : 'Titik ' + (i + 1) }, geometry: { type: 'Point', coordinates: [parseFloat(r[iLon].replace(',', '.')), parseFloat(r[iLat].replace(',', '.'))] } };
+        }) };
+      }
+
+      // Geometri: titik dijadikan lingkaran sekitar 1 ha, poligon dibaca apa adanya
+      function rings(f) {
+        var g = f.geometry; if (!g) return [];
+        if (g.type === 'Polygon') return [g.coordinates];
+        if (g.type === 'MultiPolygon') return g.coordinates;
+        if (g.type === 'Point') {
+          var r = 56.4 / 111320, lat = g.coordinates[1], c = [];
+          for (var i = 0; i <= 24; i++) { var a = i / 24 * 2 * Math.PI; c.push([g.coordinates[0] + r * Math.cos(a) / Math.cos(lat * Math.PI / 180), lat + r * Math.sin(a)]); }
+          return [[c]];
+        }
+        return [];
+      }
+      function inRing(x, y, ring) {
+        var ins = false;
+        for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          var xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+          if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) ins = !ins;
+        }
+        return ins;
+      }
+      function inPoly(x, y, p) { if (!inRing(x, y, p[0])) return false; for (var h = 1; h < p.length; h++) if (inRing(x, y, p[h])) return false; return true; }
+      function loadTile(ix, iy) {
+        var key = ix + '_' + iy;
+        if (cache[key]) return cache[key];
+        cache[key] = new Promise(function (res, rej) {
+          var im = new Image();
+          im.onload = function () {
+            var c = document.createElement('canvas'); c.width = c.height = meta.ukuran;
+            var g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+            res(g.getImageData(0, 0, meta.ukuran, meta.ukuran).data);
+          };
+          im.onerror = rej; im.src = 'assets/data/eudr/g_' + key + '.png';
+        });
+        return cache[key];
+      }
+
+      function run(gj) {
+        var feats = (gj.type === 'FeatureCollection' ? gj.features : [gj.type === 'Feature' ? gj : { type: 'Feature', properties: {}, geometry: gj }]).filter(function (f) { return rings(f).length; });
+        if (!feats.length) { setStatus('Tidak ditemukan poligon atau titik di file tersebut.'); return; }
+        if (feats.length > 500) { setStatus('Maksimal 500 kebun sekali cek.'); return; }
+        setStatus('Mengecek ' + feats.length + ' kebun…');
+        plotLayer.clearLayers();
+        var R = meta.res, n = meta.ukuran, need = {};
+        var boxes = feats.map(function (f) {
+          var rs = rings(f), xs = [], ys = [];
+          rs.forEach(function (p) { p[0].forEach(function (c) { xs.push(c[0]); ys.push(c[1]); }); });
+          var b = { c0: Math.floor((Math.min.apply(null, xs) - meta.x0) / R), c1: Math.ceil((Math.max.apply(null, xs) - meta.x0) / R),
+                    r0: Math.floor((meta.y1 - Math.max.apply(null, ys)) / R), r1: Math.ceil((meta.y1 - Math.min.apply(null, ys)) / R), rings: rs };
+          for (var r = b.r0; r <= b.r1; r += Math.max(1, Math.floor((b.r1 - b.r0) / 4))) for (var c = b.c0; c <= b.c1; c += Math.max(1, Math.floor((b.c1 - b.c0) / 4))) need[Math.floor(c / n) + '_' + Math.floor(r / n)] = true;
+          need[Math.floor(b.c1 / n) + '_' + Math.floor(b.r1 / n)] = true;
+          return b;
+        });
+        var keys = Object.keys(need).filter(function (k) { return meta.ubin.some(function (u) { return u[0] + '_' + u[1] === k; }); });
+        Promise.all(keys.map(function (k) { var p = k.split('_'); return loadTile(+p[0], +p[1]).then(function (d) { return [k, d]; }); })).then(function (res) {
+          var Tl = {}; res.forEach(function (x) { Tl[x[0]] = x[1]; });
+          results = feats.map(function (f, i) { return check(f, boxes[i], Tl, i); });
+          setStatus(''); pilih = -1; if (modeGambar) infoGambar();
+          draw(); render();
+        }).catch(function () { setStatus('Data gagal dimuat. Muat ulang halaman lalu coba lagi.'); });
+      }
+
+      function check(f, b, Tl, i) {
+        var R = meta.res, n = meta.ukuran;
+        var S = { id: (f.properties && (f.properties.id_kebun || f.properties.id || f.properties.nama || f.properties.name)) || 'Kebun ' + (i + 1), titik: f.geometry.type === 'Point',
+                  luas: 0, luar: 0, sawit: 0, hutan: 0, defor: 0, verif: 0, kawasan: {}, hansen: {}, radd: {}, klhk: {}, sumber: { h: 0, r: 0, k: 0 }, feature: f, rings: b.rings };
+        for (var r = b.r0; r <= b.r1; r++) for (var c = b.c0; c <= b.c1; c++) {
+          var x = meta.x0 + (c + 0.5) * R, y = meta.y1 - (r + 0.5) * R;
+          if (!b.rings.some(function (p) { return inPoly(x, y, p); })) continue;
+          var a = Math.pow(R * 111320, 2) * Math.cos(y * Math.PI / 180) / 1e4;
+          S.luas += a;
+          var d = Tl[Math.floor(c / n) + '_' + Math.floor(r / n)];
+          if (!d) { S.luar += a; continue; }
+          var k = ((r % n) * n + (c % n)) * 4, Rb = d[k], G = d[k + 1], B = d[k + 2];
+          if (!(Rb & 8)) { S.luar += a; continue; }
+          var hutan = Rb & 1, sawit = (Rb >> 2) & 1, kw = (Rb >> 4) & 7, ly = G % 32, kl = Math.floor(G / 32);
+          var radd = B & 127, raddHi = B >= 128, loss = ly >= 21 && ly <= 25;
+          S.kawasan[kw] = (S.kawasan[kw] || 0) + a;
+          if (sawit) S.sawit += a;
+          if (hutan) S.hutan += a;
+          var bukti = loss || raddHi || kl >= 2;
+          if (hutan && bukti) {
+            S.defor += a;
+            if (loss) { S.hansen[2000 + ly] = (S.hansen[2000 + ly] || 0) + a; S.sumber.h += a; }
+            if (raddHi) { var key = (2021 + Math.floor((radd - 1) / 12)) + '-' + ((radd - 1) % 12); S.radd[key] = (S.radd[key] || 0) + a; S.sumber.r += a; }
+            if (kl >= 2) { S.klhk[kl] = (S.klhk[kl] || 0) + a; S.sumber.k += a; }
+          } else if ((hutan && !bukti) || (!hutan && (loss || radd > 0 || kl >= 1))) S.verif += a;
+        }
+        var L0 = S.luas - S.luar || 1;
+        S.status = S.luar > 0.5 * S.luas ? 'luar' : (S.defor >= 0.5 || S.defor / L0 >= 0.05) ? 'merah' : (S.defor > 0 || S.verif >= 0.5 || S.verif / L0 >= 0.1) ? 'kuning' : 'hijau';
+        var lind = (S.kawasan[1] || 0) + (S.kawasan[2] || 0), kh = (S.kawasan[3] || 0) + (S.kawasan[4] || 0) + (S.kawasan[5] || 0);
+        S.legal = lind >= 0.1 * L0 ? 'merah' : kh >= 0.1 * L0 ? 'kuning' : (S.kawasan[6] || 0) > 0 ? 'hijau' : 'abu';
+        var kwd = Object.keys(S.kawasan).sort(function (a2, b2) { return S.kawasan[b2] - S.kawasan[a2]; })[0];
+        S.kwd = kwd !== undefined ? KAWASAN[kwd] : '–';
+        S.bukti = [S.sumber.h ? 'H' : '', S.sumber.r ? 'R' : '', S.sumber.k ? 'K' : ''].filter(Boolean).join(', ') || '–';
+        // Kesimpulan EUDR: kebun harus bebas deforestasi DAN legal; hasil akhir mengikuti syarat yang paling buruk
+        var al = [];
+        if (S.status === 'merah') al.push(fmt(S.defor, 2) + ' ha hutan 2020 hilang setelah 2020');
+        if (S.status === 'kuning') al.push(S.defor ? 'kehilangan hutan ' + fmt(S.defor, 2) + ' ha baru terdeteksi satu sumber' : 'sinyal perubahan tutupan ' + fmt(S.verif, 2) + ' ha tidak konsisten');
+        if (S.legal === 'merah') al.push('berada di ' + ((S.kawasan[1] || 0) >= (S.kawasan[2] || 0) ? 'kawasan konservasi' : 'hutan lindung'));
+        if (S.legal === 'kuning') al.push('berada di kawasan hutan produksi');
+        if (S.legal === 'abu') al.push('status kawasan tidak terpetakan');
+        S.vonis = S.status === 'luar' ? 'abu' : (S.status === 'merah' || S.legal === 'merah') ? 'merah' : (S.status === 'kuning' || S.legal === 'kuning' || S.legal === 'abu') ? 'kuning' : 'hijau';
+        S.alasan = S.status === 'luar' ? 'sebagian besar kebun di luar Kabupaten Bengkalis' : al.length ? al.join(', ') : 'tidak ada deforestasi setelah 2020 dan berada di APL';
+        return S;
+      }
+
+      var VONIS = { hijau: ['#2f6b3f', 'Memenuhi syarat'], kuning: ['#b7791f', 'Perlu dicek'], merah: ['#b42318', 'Tidak memenuhi syarat'], abu: ['#8d958f', 'Di luar wilayah'] };
+      function draw() {
+        plotLayer.clearLayers();
+        results.forEach(function (S, i) {
+          var col = VONIS[S.vonis][0];
+          var lyr = L.geoJSON({ type: 'MultiPolygon', coordinates: S.rings }, { style: { color: col, weight: 3, fillOpacity: 0.15, fillColor: col } })
+            .bindTooltip(String(i + 1), { permanent: results.length <= 60, direction: 'center', className: 'plot-label' })
+            .on('click', function () { select(i); });
+          lyr.addTo(plotLayer); S.layer = lyr;
+        });
+        if (!tanpaZoom) map.fitBounds(plotLayer.getBounds(), { padding: [30, 30], maxZoom: 15 });
+        tanpaZoom = false;
+      }
+
+      function render() {
+        var c = { hijau: 0, kuning: 0, merah: 0, abu: 0 };
+        results.forEach(function (S) { c[S.vonis]++; });
+        document.getElementById('mulai').hidden = true; document.getElementById('hasil').hidden = false;
+        var satu = results.length === 1;
+        document.getElementById('regBlok').hidden = satu;
+        // ringkasan cukup satu kalimat; jumlah per kesimpulan juga tampil di tab saring
+        var bag = [];
+        if (c.merah) bag.push('<b class="merah">' + c.merah + ' tidak memenuhi syarat</b>');
+        if (c.kuning) bag.push('<b class="kuning">' + c.kuning + ' perlu dicek</b>');
+        if (c.hijau) bag.push('<b class="hijau">' + c.hijau + ' memenuhi syarat</b>');
+        if (c.abu) bag.push(c.abu + ' di luar wilayah');
+        document.getElementById('ringkas').innerHTML = satu ? '' : results.length + ' kebun dicek. ' + bag.join(', ') + (c.hijau ? '' : ', belum ada yang memenuhi') + '.';
+        hitungTab = c;
+        document.getElementById('detail').innerHTML = ''; document.getElementById('detail').hidden = true;
+        if (results.length < 2) saring = '';
+        document.getElementById('saringWrap').hidden = results.length < 2;
+        document.getElementById('fSaring').value = saring;
+        isiTab(); isiTabel();
+        if (results.length === 1) select(0);
+      }
+      document.getElementById('fSaring').addEventListener('change', function (e) { saring = e.target.value; isiTabel(); });
+      // Kembali ke tampilan awal: kosongkan register dan kebun di peta
+      document.getElementById('tambahGambar').addEventListener('click', function () { if (modeGambar) selesaiGambar(); else mulaiGambar(true); });
+      document.getElementById('fileIn2').addEventListener('change', function (e) { bacaFile(e.target.files, true); e.target.value = ''; });
+      document.getElementById('resetBtn').addEventListener('click', function () {
+        selesaiGambar(); kumpulan = []; nGambar = 0;
+        results = []; pilih = -1; saring = ''; plotLayer.clearLayers();
+        document.getElementById('hasil').hidden = true; document.getElementById('mulai').hidden = false;
+        if (kabLayer.getLayers().length) map.fitBounds(kabLayer.getBounds(), { padding: [10, 10] });
+      });
+      var hitungTab = {};
+      function isiTab() {
+        var c = hitungTab, semua = results.length;
+        document.getElementById('saringWrap').innerHTML = [['', 'Semua', semua], ['merah', 'Tidak memenuhi', c.merah], ['kuning', 'Perlu dicek', c.kuning], ['hijau', 'Memenuhi', c.hijau]].map(function (x) {
+          return '<button type="button" role="tab" data-v="' + x[0] + '" aria-selected="' + (saring === x[0]) + '"' + (saring === x[0] ? ' class="on"' : '') + '>' + (x[0] ? '<i class="dot ' + x[0] + '"></i>' : '') + x[1] + ' <em>' + (x[2] || 0) + '</em></button>';
+        }).join('');
+        document.querySelectorAll('#saringWrap button').forEach(function (b) { b.addEventListener('click', function () { saring = b.dataset.v; document.getElementById('fSaring').value = saring; isiTab(); isiTabel(); }); });
+      }
+      function isiTabel() {
+        var rows = results.map(function (S, i) { return [S, i]; }).filter(function (x) { return !saring || x[0].vonis === saring; });
+        document.getElementById('tbody').innerHTML = rows.length ? rows.map(function (x) {
+          var S = x[0], i = x[1];
+          return '<tr data-i="' + i + '"' + (i === pilih ? ' class="sel"' : '') + '><td class="id">' + S.id + '<small>' + (S.titik ? 'titik' : 'poligon') + '</small></td><td class="r">' + fmt(S.luas, 2) +
+            '</td><td class="st"><i class="dot ' + S.vonis + '"></i>' + { merah: 'Tidak memenuhi', kuning: 'Perlu dicek', hijau: 'Memenuhi', abu: 'Di luar wilayah' }[S.vonis] + '</td><td>' + S.alasan.charAt(0).toUpperCase() + S.alasan.slice(1) + '</td></tr>';
+        }).join('') : '<tr class="kosong"><td colspan="4">Tidak ada kebun dengan kesimpulan ini.</td></tr>';
+        document.querySelectorAll('#tbody tr[data-i]').forEach(function (tr) { tr.addEventListener('click', function () { select(+tr.dataset.i); }); });
+      }
+
+      function select(i) {
+        var S = results[i]; pilih = i; document.getElementById('detail').hidden = false;
+        document.querySelectorAll('#tbody tr[data-i]').forEach(function (tr) { tr.classList.toggle('sel', +tr.dataset.i === i); });
+        var row = document.querySelector('#tbody tr[data-i="' + i + '"]'); if (row) row.scrollIntoView({ block: 'nearest' });
+        if (!modeGambar) map.fitBounds(S.layer.getBounds(), { padding: [60, 60], maxZoom: 16 });
+        var L0 = S.luas - S.luar || 1;
+        var kepala = '<p class="sub">' + S.id + ', ' + fmt(S.luas, 2) + ' ha, ' + (S.titik ? 'titik' : 'poligon') + '</p>';
+        if (S.status === 'luar') { document.getElementById('detail').innerHTML = kepala + '<p class="ket">Sebagian besar kebun berada di luar Kabupaten Bengkalis, sehingga tidak bisa dicek.</p>'; return; }
+        var nama = { h: 'Hansen', r: 'RADD', k: 'Kemenhut' }, src = Object.keys(nama).filter(function (k) { return S.sumber[k] > 0; }).map(function (k) { return nama[k]; });
+        var HS = { merah: 'Tidak memenuhi', kuning: 'Perlu dicek', hijau: 'Memenuhi', abu: 'Perlu dicek' };
+        var angDef = S.status === 'merah' ? fmt(S.defor, 2) + ' ha hutan 2020 hilang setelah 2020' + (src.length ? ', terdeteksi ' + src.join(', ').replace(/, ([^,]+)$/, ' dan $1') : '')
+          : S.status === 'kuning' ? (S.defor ? fmt(S.defor, 2) + ' ha hilang, baru satu sumber' : fmt(S.verif, 2) + ' ha sinyal belum konsisten') : 'Tidak ada hutan hilang setelah 2020';
+        var kw = Object.keys(S.kawasan).filter(function (k) { return S.kawasan[k] / L0 >= 0.01; }).sort(function (a, b2) { return S.kawasan[b2] - S.kawasan[a]; });
+        var angLeg = kw.slice(0, 2).map(function (k) { return fmt(S.kawasan[k] / L0 * 100, 0) + '% ' + KAWASAN[k].toLowerCase(); }).join(', ');
+        var tl = S.status === 'merah' ? 'Keluarkan kebun dari rantai pasok EUDR, kecuali bukti lapangan menunjukkan sebaliknya.'
+          : S.legal === 'merah' ? 'Kebun di kawasan konservasi atau hutan lindung tidak bisa dipakai untuk EUDR.'
+          : S.status === 'kuning' ? 'Cek perubahan tutupan dengan citra resolusi tinggi atau kunjungan lapangan.'
+          : S.legal === 'kuning' ? 'Siapkan bukti pelepasan kawasan hutan untuk bagian kebun di hutan produksi.'
+          : S.legal === 'abu' ? 'Pastikan status lahan dengan dokumen hak atas tanah.' : 'Simpan hasil ini sebagai bagian dokumen uji tuntas.';
+        var bukti = [];
+        var hy = Object.keys(S.hansen).sort();
+        if (hy.length) bukti.push('Hansen/UMD ' + hy.map(function (y) { return y + ' (' + fmt(S.hansen[y], 2) + ' ha)'; }).join(', '));
+        var rk = Object.keys(S.radd).sort(function (a, b2) { var p = a.split('-'), q = b2.split('-'); return p[0] - q[0] || p[1] - q[1]; });
+        if (rk.length) bukti.push('RADD, peringatan pertama ' + BLN[+rk[0].split('-')[1]] + ' ' + rk[0].split('-')[0]);
+        var kk = Object.keys(S.klhk);
+        if (kk.length) bukti.push('Kementerian Kehutanan, periode ' + kk.map(function (k) { return PERIODE[k]; }).join(' dan '));
+        var rinci = '<details class="rinci"><summary>Lihat rincian data</summary><table class="kv">' +
+          '<tr><td colspan="2" style="background:var(--head);color:var(--ink);font-weight:600">Data untuk syarat bebas deforestasi</td></tr>' +
+          '<tr><td>Bagian kebun yang sudah berupa sawit pada 2024</td><td>' + fmt(S.sawit / L0 * 100, 0) + '%</td></tr>' +
+          '<tr><td>Luas yang masih berupa hutan pada 2020 (peta JRC)</td><td>' + fmt(S.hutan, 2) + ' ha</td></tr>' +
+          '<tr><td>Luas hutan 2020 itu yang hilang setelah 31 Desember 2020</td><td>' + fmt(S.defor, 2) + ' ha</td></tr>' +
+          '<tr><td>Luas dengan tanda perubahan yang belum pasti (data satelit tidak sepakat)</td><td>' + fmt(S.verif, 2) + ' ha</td></tr>' +
+          '<tr><td>Data yang mencatat hilangnya hutan</td><td>' + (bukti.length ? bukti.join('<br>') : 'Tidak ada') + '</td></tr>' +
+          '<tr><td colspan="2" style="background:var(--head);color:var(--ink);font-weight:600">Data untuk syarat legalitas kawasan (porsi luas kebun)</td></tr>' +
+          kw.map(function (k) { return '<tr><td>' + KAWASAN[k] + '</td><td>' + fmt(S.kawasan[k] / L0 * 100, 0) + '%</td></tr>'; }).join('') + '</table></details>';
+        document.getElementById('detail').innerHTML = '<div class="besar ' + S.vonis + '">' + VONIS[S.vonis][1] + '</div>' + kepala +
+          '<div class="cek"><div class="chk ' + S.status + '"><i></i><p><b>Bebas deforestasi</b>, ' + HS[S.status].toLowerCase() + '<small>' + angDef + '</small></p></div>' +
+          '<div class="chk ' + S.legal + '"><i></i><p><b>Legalitas kawasan</b>, ' + HS[S.legal].toLowerCase() + '<small>' + angLeg + '</small></p></div></div>' +
+          '<div class="tl"><b>Langkah berikutnya</b>' + tl + '</div>' + rinci;
+      }
+
+      function csv() {
+        if (!results.length) { setStatus('Belum ada kebun di register.'); return; }
+        var head = ['id_kebun', 'jenis_geometri', 'luas_ha', 'kesimpulan_eudr', 'alasan', 'status_deforestasi', 'hutan_2020_ha', 'hutan_hilang_setelah_2020_ha', 'perlu_verifikasi_ha', 'tahun_kehilangan_hansen', 'periode_deforestasi_kemenhut', 'fungsi_kawasan_dominan', 'status_kawasan'];
+        var rows = results.map(function (S) {
+          return [S.id, S.titik ? 'titik' : 'poligon', S.luas.toFixed(2), VONIS[S.vonis][1], S.alasan, S.status === 'luar' ? 'di luar wilayah' : ST[S.status][1], S.hutan.toFixed(2), S.defor.toFixed(2), S.verif.toFixed(2),
+                  Object.keys(S.hansen).join(' '), Object.keys(S.klhk).map(function (k) { return PERIODE[k]; }).join(' '), S.kwd, LG[S.legal][1]];
+        });
+        var txt = [head].concat(rows).map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+        var a = document.createElement('a'); a.download = 'register-cek-eudr.csv';
+        a.href = URL.createObjectURL(new Blob(['﻿' + txt], { type: 'text/csv' })); a.click();
+      }
+      document.getElementById('csvBtn').addEventListener('click', csv);
+      // Laporan cetak: dokumen hitam putih dengan kop, ringkasan, register lengkap, dan catatan
+      function buatCetak() {
+        var now = new Date(), p2 = function (v) { return String(v).padStart(2, '0'); };
+        var nomor = 'EUDR-BKS-' + now.getFullYear() + p2(now.getMonth() + 1) + p2(now.getDate()) + '-' + p2(now.getHours()) + p2(now.getMinutes());
+        var tgl = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        var c = { hijau: [0, 0], kuning: [0, 0], merah: [0, 0], abu: [0, 0] }, tot = 0;
+        results.forEach(function (S) { c[S.vonis][0]++; c[S.vonis][1] += S.luas; tot += S.luas; });
+        var DEF = { merah: 'Tidak memenuhi', kuning: 'Perlu dicek', hijau: 'Memenuhi', luar: 'Di luar wilayah' };
+        var h = '<div class="kop"><div class="t1">LAPORAN PENGECEKAN AWAL EUDR KEBUN SAWIT</div><div class="t2">Kabupaten Bengkalis, Provinsi Riau</div></div>';
+        h += '<table class="id"><tr><td>Nomor</td><td>: ' + nomor + '</td></tr><tr><td>Tanggal pengecekan</td><td>: ' + tgl + '</td></tr>' +
+             '<tr><td>Jumlah kebun</td><td>: ' + results.length + ' kebun, ' + fmt(tot, 2) + ' ha</td></tr>' +
+             '<tr><td>Tanggal batas EUDR</td><td>: 31 Desember 2020</td></tr></table>';
+        h += '<h3>A. Ringkasan</h3><table class="f" style="width:auto"><tr><th>Kesimpulan</th><th>Jumlah kebun</th><th>Luas (ha)</th></tr>' +
+             ['hijau', 'kuning', 'merah', 'abu'].filter(function (k) { return k !== 'abu' || c.abu[0]; }).map(function (k) {
+               return '<tr><td>' + VONIS[k][1] + '</td><td class="r">' + c[k][0] + '</td><td class="r">' + fmt(c[k][1], 2) + '</td></tr>';
+             }).join('') + '</table>';
+        h += '<h3>B. Register kebun</h3><table class="f"><tr><th>No.</th><th>ID kebun</th><th>Geometri</th><th>Luas (ha)</th><th>Hutan 2020 (ha)</th><th>Hilang setelah 2020 (ha)</th><th>Sinyal belum konsisten (ha)</th><th>Bebas deforestasi</th><th>Fungsi kawasan dominan</th><th>Kesimpulan</th><th>Alasan</th></tr>' +
+             results.map(function (S, i) {
+               return '<tr><td class="r">' + (i + 1) + '</td><td>' + S.id + '</td><td>' + (S.titik ? 'Titik' : 'Poligon') + '</td><td class="r">' + fmt(S.luas, 2) + '</td><td class="r">' + fmt(S.hutan, 2) +
+                 '</td><td class="r">' + fmt(S.defor, 2) + '</td><td class="r">' + fmt(S.verif, 2) + '</td><td>' + DEF[S.status] + '</td><td>' + S.kwd + '</td><td><b>' + VONIS[S.vonis][1] + '</b></td><td>' +
+                 S.alasan.charAt(0).toUpperCase() + S.alasan.slice(1) + '</td></tr>';
+             }).join('') + '</table>';
+        h += '<h3>C. Keterangan</h3><p class="kecil">Kebun memenuhi syarat jika bebas deforestasi setelah 31 Desember 2020 dan berada di Areal Penggunaan Lain. Kebun perlu dicek jika salah satu syarat belum pasti, dan tidak memenuhi syarat jika salah satu syarat dilanggar. ' +
+             'Sumber data: peta hutan 2020 JRC Uni Eropa (GFC2020 V4), sebaran sawit Forest Data Partnership, kehilangan tutupan pohon Hansen/UMD (2021–2025), peringatan radar RADD, serta kawasan hutan dan deforestasi nasional Kementerian Kehutanan, dianalisis pada grid sekitar 22 m. ' +
+             'Laporan ini adalah hasil pengecekan awal untuk uji tuntas dan bukan sertifikasi kepatuhan.</p>';
+        document.getElementById('cetak').innerHTML = h;
+      }
+      window.addEventListener('beforeprint', function () { if (results.length) buatCetak(); });
+      document.getElementById('printBtn').addEventListener('click', function () { buatCetak(); window.print(); });
+
+      Promise.all([
+        fetch('assets/data/eudr/meta.json').then(function (r) { return r.json(); }),
+        fetch('assets/data/eudr/overlay.json').then(function (r) { return r.json(); }),
+        fetch('assets/data/eudr/bengkalis.geojson').then(function (r) { return r.json(); })
+      ]).then(function (x) {
+        meta = x[0]; kabLayer.addData(x[2]);
+        var o = x[1], w = o.ukuran * o.res;
+        o.overlay.forEach(function (u) {
+          var x0 = o.x0 + u[0] * w, y1 = o.y1 - u[1] * w;
+          L.imageOverlay('assets/data/eudr/status_' + u[0] + '_' + u[1] + '.png', [[y1 - w, x0], [y1, x0 + w]], { opacity: 0.6, interactive: false }).addTo(statusLayer);
+        });
+        if (!plotLayer.getLayers().length) map.fitBounds(kabLayer.getBounds(), { padding: [10, 10] });
+      }).catch(function () { setStatus('Data dasar aplikasi gagal dimuat.'); });
+    })();
+  </script>
+</body>
+</html>
