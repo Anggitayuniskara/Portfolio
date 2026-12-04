@@ -679,3 +679,8 @@ body::before { opacity: .55; }
 
 /* Satu huruf di halaman utama: label kecil yang tadinya JetBrains Mono ikut Poppins */
 .count, .tc .n, .pc-tag, .tml-years span, .pinnote, .gv-kind { font-family: Poppins, Arial, sans-serif !important; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+
+/* Paragraf perkenalan rata tengah saat layout sudah satu kolom (HP dan tablet) */
+@media (max-width: 1000px) {
+  #intro .lead { text-align: center; margin-left: auto; margin-right: auto; }
+}
